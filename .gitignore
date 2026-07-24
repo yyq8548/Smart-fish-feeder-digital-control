@@ -32,3 +32,8 @@ coverage/
 .env.*
 !.env.example
 !.env.production.example
+
+# Remotion demo video generated media
+video/public/generated/
+video/out/
+video/stills/
