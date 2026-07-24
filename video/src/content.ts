@@ -1,4 +1,4 @@
-import type {DemoScene} from "./types";
+import type {DemoScene} from "./types.ts";
 
 export const FPS = 30 as const;
 export const WIDTH = 1920;

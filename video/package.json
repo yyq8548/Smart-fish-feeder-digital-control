@@ -5,6 +5,7 @@
   "repository": {},
   "license": "UNLICENSED",
   "private": true,
+  "type": "module",
   "dependencies": {
     "@remotion/captions": "4.0.499",
     "@remotion/media": "4.0.499",
