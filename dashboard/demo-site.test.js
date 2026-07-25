@@ -62,16 +62,28 @@ describe("product demo production deployment", () => {
   it("keeps the public demo isolated from application data and private networks", () => {
     const compose = readFileSync(resolve(repositoryRoot, "docker-compose.production.yml"), "utf8");
     const serviceMatch = compose.match(
-      /\n  demo-site:\n([\s\S]*?)(?=\n  [a-z][a-z-]*:\n|\nvolumes:)/,
+      /\n {2}demo-site:\n([\s\S]*?)(?=\n {2}[a-z][a-z-]*:\n|\nvolumes:)/,
     );
 
     expect(serviceMatch).not.toBeNull();
     const demoService = serviceMatch[0];
-    expect(demoService).toMatch(/\n    networks:\n      - edge\n/);
+    expect(demoService).toMatch(/\n {4}networks:\n {6}- edge\n/);
     expect(demoService).toContain("read_only: true");
     expect(demoService).toContain("no-new-privileges:true");
     expect(demoService).toContain("healthcheck:");
-    expect(demoService).not.toMatch(/\n    (environment|volumes|depends_on):/);
-    expect(demoService).not.toMatch(/\n      - (app|mqtt|outbound)\n/);
+    expect(demoService).not.toMatch(/\n {4}(environment|volumes|depends_on):/);
+    expect(demoService).not.toMatch(/\n {6}- (app|mqtt|outbound)\n/);
+  });
+});
+
+describe("product demo README navigation", () => {
+  it("opens the full demo from the preview while preserving the dashboard link", () => {
+    const readme = readFileSync(resolve(repositoryRoot, "README.md"), "utf8");
+    const demoUrl = "https://demo.smartfishfeeder.org/";
+
+    expect(readme).toContain(`[Product demo](${demoUrl})`);
+    expect(readme).toContain(`<a href="${demoUrl}">`);
+    expect(readme).toContain("Select it to open the full product demo.");
+    expect(readme).toContain("[Live dashboard](https://feeder.smartfishfeeder.org/)");
   });
 });

@@ -18,17 +18,17 @@ This repository holds the web dashboard, FastAPI service, database, MQTT/TLS bro
 | --- | --- | --- | --- |
 | Reservoir temperature, pump state, cooling output, heartbeat | Timezone-aware recurring feeding schedules | Feed now, clean pump, automatic or forced cooling | Signed device results, command history, alerts, and audit records |
 
-**Quick links:** [Live dashboard](https://feeder.smartfishfeeder.org/) · [Product demo](https://github.com/yyq8548/Smart-fish-feeder-digital-control/releases/download/demo-video-v1/smart-fish-feeder-demo.mp4) · [Physical demo](https://youtu.be/YY09H4AA6kg) · [User manual](https://github.com/yyq8548/Smart-fish-feeder-digital-control#website-user-manual) · [Technology](https://github.com/yyq8548/Smart-fish-feeder-digital-control#technology-used) · [Command flow](https://github.com/yyq8548/Smart-fish-feeder-digital-control#how-a-command-reaches-the-feeder) · [Production deployment](https://github.com/yyq8548/Smart-fish-feeder-digital-control#production-deployment)
+**Quick links:** [Live dashboard](https://feeder.smartfishfeeder.org/) · [Product demo](https://demo.smartfishfeeder.org/) · [Physical demo](https://youtu.be/YY09H4AA6kg) · [User manual](https://github.com/yyq8548/Smart-fish-feeder-digital-control#website-user-manual) · [Technology](https://github.com/yyq8548/Smart-fish-feeder-digital-control#technology-used) · [Command flow](https://github.com/yyq8548/Smart-fish-feeder-digital-control#how-a-command-reaches-the-feeder) · [Production deployment](https://github.com/yyq8548/Smart-fish-feeder-digital-control#production-deployment)
 
 ## Product demo
 
 <p align="center">
-  <a href="https://feeder.smartfishfeeder.org/">
+  <a href="https://demo.smartfishfeeder.org/">
     <img src="docs/images/smart-fish-feeder-control-demo.gif" alt="Feed Now moving from pending to claimed to completed on the Smart Fish Feeder control board" width="900">
   </a>
 </p>
 
-The preview runs automatically and shows a signed `FEED_NOW` command moving from pending to claimed to completed. Select it to open the live web demo.
+The preview runs automatically and shows a signed `FEED_NOW` command moving from pending to claimed to completed. Select it to open the full product demo.
 
 ## Live system
 
