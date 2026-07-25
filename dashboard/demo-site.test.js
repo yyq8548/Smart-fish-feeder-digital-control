@@ -14,6 +14,7 @@ describe("product demo site", () => {
     const html = readFileSync(resolve(demoRoot, "index.html"), "utf8");
 
     expect(html).toContain("<video");
+    expect(html).toContain("<h1 id=\"page-title\">The device confirms every feeding.</h1>");
     expect(html).toContain(`src="${videoUrl}"`);
     expect(html).toContain('poster="/assets/demo-poster.png"');
     expect(html).toMatch(/<video[^>]*\bcontrols\b/);
