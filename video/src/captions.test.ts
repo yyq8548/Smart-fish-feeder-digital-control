@@ -41,5 +41,36 @@ describe("caption pages", () => {
     expect(pages.every((page) => page.endMs - page.startMs <= 2400)).toBe(
       true,
     );
+    expect(pages.length).toBeGreaterThan(1);
+  });
+
+  it("splits sentence-level Edge TTS cues into readable pages", () => {
+    const pages = createCaptionPages([
+      {
+        text: "Liquid reef food is tricky to automate.",
+        startMs: 100,
+        endMs: 3137,
+        timestampMs: null,
+        confidence: null,
+      },
+      {
+        text: "It needs to stay cold, but it still has to reach the tank when nobody is home.",
+        startMs: 6100,
+        endMs: 10950,
+        timestampMs: null,
+        confidence: null,
+      },
+      {
+        text: "The pump line also has to be cleared afterward.",
+        startMs: 10900,
+        endMs: 14250,
+        timestampMs: null,
+        confidence: null,
+      },
+    ]);
+
+    expect(pages.length).toBeGreaterThan(3);
+    expect(pages.every((page) => page.text.trim().split(/\s+/).length <= 10))
+      .toBe(true);
   });
 });

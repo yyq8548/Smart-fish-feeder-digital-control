@@ -43,9 +43,9 @@ export const FeedNow: React.FC = () => {
             style={{
               position: "absolute",
               left: 252,
-              top: 414,
+              top: 350,
               width: 160,
-              height: 84,
+              height: 70,
               border: `5px solid ${theme.lime}`,
               borderRadius: 16,
               boxShadow: `0 0 0 14px rgba(184,255,77,0.18), 0 0 70px ${theme.lime}`,

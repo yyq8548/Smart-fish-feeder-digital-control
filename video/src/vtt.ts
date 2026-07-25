@@ -5,7 +5,7 @@ const timestampToMs = (value: string): number => {
   return (
     Number(hours) * 3_600_000 +
     Number(minutes) * 60_000 +
-    Number(seconds) * 1000
+    Number(seconds.replace(",", ".")) * 1000
   );
 };
 

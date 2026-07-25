@@ -28,4 +28,21 @@ is tricky to automate.
       },
     ]);
   });
+
+  it("parses the comma millisecond separator emitted by Edge TTS", () => {
+    expect(
+      parseVttCaptions(`1
+00:00:00,100 --> 00:00:03,137
+Liquid reef food is tricky to automate.
+`),
+    ).toEqual([
+      {
+        text: "Liquid reef food is tricky to automate.",
+        startMs: 100,
+        endMs: 3137,
+        timestampMs: null,
+        confidence: null,
+      },
+    ]);
+  });
 });

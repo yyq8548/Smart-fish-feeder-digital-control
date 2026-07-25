@@ -27,7 +27,7 @@ export const CaptionOverlay: React.FC<{
                 position: "absolute",
                 left: theme.safeX,
                 right: theme.safeX,
-                bottom: 54,
+                bottom: theme.safeY,
                 display: "flex",
                 justifyContent: "center",
                 pointerEvents: "none",
