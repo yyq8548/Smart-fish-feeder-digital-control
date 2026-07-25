@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2f1eb">
+  <meta
+    name="description"
+    content="Watch the Smart Fish Feeder move a signed command from its cloud dashboard to a physical ESP32 and back."
+  >
+  <meta property="og:title" content="Smart Fish Feeder Product Demo">
+  <meta
+    property="og:description"
+    content="A complete cloud-to-hardware feeding command, verified by the physical device."
+  >
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://demo.smartfishfeeder.org/">
+  <meta property="og:image" content="https://demo.smartfishfeeder.org/assets/demo-poster.png">
+  <title>Product Demo | Smart Fish Feeder</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Smart Fish Feeder product demo home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" role="img">
+          <path d="M10 25.5c5.1-8 14-11.3 22.5-5.4L39 15v18l-6.5-5.1C24 33.8 15.1 30.5 10 22.5v3Z"></path>
+          <circle cx="27" cy="22" r="1.8"></circle>
+          <path d="M8 17.5c3.2 1 5.2 3.4 5.2 6.5S11.2 29.5 8 30.5"></path>
+        </svg>
+      </span>
+      <span class="brand-copy">
+        <strong>Smart Fish Feeder</strong>
+        <small>Product demo</small>
+      </span>
+    </a>
+    <a
+      class="header-link"
+      href="https://github.com/yyq8548/Smart-fish-feeder-digital-control"
+      rel="noreferrer"
+    >View source</a>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">Cloud to physical hardware</p>
+      <h1 id="page-title">A feeding is complete only when the device says so.</h1>
+      <p class="intro-copy">
+        Watch a signed command travel from the dashboard to an ESP32 and return with a verified result.
+      </p>
+    </section>
+
+    <section class="demo-layout" aria-label="Smart Fish Feeder video and live dashboard link">
+      <div class="video-shell">
+        <video
+          aria-label="Smart Fish Feeder product demo"
+          src="https://github.com/yyq8548/Smart-fish-feeder-digital-control/releases/download/demo-video-v1/smart-fish-feeder-demo.mp4"
+          poster="/assets/demo-poster.png"
+          controls
+          autoplay
+          muted
+          playsinline
+          preload="metadata"
+        >
+          Your browser cannot play this video.
+          <a href="https://github.com/yyq8548/Smart-fish-feeder-digital-control/releases/download/demo-video-v1/smart-fish-feeder-demo.mp4">
+            Open the MP4 directly.
+          </a>
+        </video>
+      </div>
+
+      <aside class="dashboard-panel" aria-labelledby="dashboard-title">
+        <p class="panel-label">Try the control board</p>
+        <h2 id="dashboard-title">Explore the live interface.</h2>
+        <p>
+          The public demo uses sample telemetry and simulated controls. Physical devices remain isolated.
+        </p>
+        <a class="primary-action" href="https://feeder.smartfishfeeder.org/">
+          Open live dashboard
+          <span aria-hidden="true">→</span>
+        </a>
+        <p class="fallback">
+          Video not loading?
+          <a
+            href="https://github.com/yyq8548/Smart-fish-feeder-digital-control/releases/download/demo-video-v1/smart-fish-feeder-demo.mp4"
+          >Open the MP4 directly.</a>
+        </p>
+      </aside>
+    </section>
+
+    <section class="command-story" aria-labelledby="command-title">
+      <div class="story-heading">
+        <h2 id="command-title">One request. One physical result.</h2>
+        <p>The dashboard does not treat an accepted web request as proof that food reached the aquarium.</p>
+      </div>
+      <ol class="command-trace">
+        <li>
+          <strong>Signed request</strong>
+          <span>FastAPI stores a short-lived <code>FEED_NOW</code> command.</span>
+        </li>
+        <li>
+          <strong>Physical action</strong>
+          <span>MQTT delivers it. The ESP32 validates it before driving the pump.</span>
+        </li>
+        <li>
+          <strong>Verified completion</strong>
+          <span>The dashboard changes to completed after the device returns a signed result.</span>
+        </li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Built for a real reef-keeping problem.</p>
+    <nav aria-label="Project links">
+      <a href="https://feeder.smartfishfeeder.org/">Live dashboard</a>
+      <a href="https://youtu.be/YY09H4AA6kg" rel="noreferrer">Physical device</a>
+      <a
+        href="https://github.com/yyq8548/Smart-fish-feeder-digital-control#website-user-manual"
+        rel="noreferrer"
+      >User manual</a>
+    </nav>
+  </footer>
+</body>
+</html>
