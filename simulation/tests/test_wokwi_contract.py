@@ -8,6 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SIMULATION = ROOT / "simulation" / "esp32-mqtt"
+LEGACY_SIMULATION = ROOT / "simulation" / "legacy-arduino-mega"
 FIRMWARE = ROOT / "firmware" / "esp32_mqtt" / "esp32_mqtt.ino"
 
 
@@ -42,6 +43,16 @@ def test_wokwi_contains_virtual_esp32_and_feeder_hardware() -> None:
     assert part_types["pumpForwardLed"] == "wokwi-led"
     assert part_types["pumpReverseLed"] == "wokwi-led"
     assert len(part_types) == len(parts), "Wokwi part IDs must be unique"
+
+
+def test_legacy_arduino_mega_is_archived_outside_primary_entry_point() -> None:
+    legacy_diagram = json.loads((LEGACY_SIMULATION / "diagram.json").read_text(encoding="utf-8"))
+    parts = legacy_diagram["parts"]
+    assert isinstance(parts, list)
+    assert any(part["type"] == "wokwi-arduino-mega" for part in parts)
+    assert (LEGACY_SIMULATION / "libraries.txt").is_file()
+    assert not (ROOT / "simulation" / "diagram.json").exists()
+    assert not (ROOT / "simulation" / "libraries.txt").exists()
 
 
 def test_wokwi_wiring_matches_firmware_pin_contract() -> None:

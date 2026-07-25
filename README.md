@@ -401,5 +401,6 @@ docker-compose.production.yml  HTTPS and MQTT/TLS production stack
 
 ## Additional demonstrations
 
-- [Original Arduino/Wokwi simulation](https://wokwi.com/projects/468425567572330497)
+- [ESP32 MQTT Wokwi simulation](https://wokwi.com/projects/470496652964814849)
 - [ESP32 MQTT simulation instructions](simulation/esp32-mqtt/README.md)
+- [Legacy Arduino Mega Wokwi simulation](https://wokwi.com/projects/468425567572330497)

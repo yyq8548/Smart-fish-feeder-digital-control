@@ -1,13 +1,16 @@
 # Simulation
 
-Two Wokwi layouts are retained:
+## Primary simulation
 
-| Path | Board | Network behavior |
-| --- | --- | --- |
-| `diagram.json` + `libraries.txt` | Arduino Mega | Legacy physical-feeder visualization; serial output only |
-| `esp32-mqtt/` | ESP32 DevKit v1 | Active digital twin; publishes live MQTT telemetry |
+[`esp32-mqtt/`](esp32-mqtt/) is the active Wokwi digital twin. It runs on an
+ESP32 DevKit v1, reads a DS18B20, drives the feeder outputs, publishes signed
+MQTT telemetry, receives signed commands, and returns signed command results.
 
-Use [`esp32-mqtt/README.md`](esp32-mqtt/README.md) for the end-to-end setup.
-The ESP32 circuit includes a DS18B20 with a 4.7 kOhm pull-up, a manual-feed
-button, and current-limited LEDs for cooling, pump enable, forward pumping, and
-reverse cleaning.
+Use [`esp32-mqtt/README.md`](esp32-mqtt/README.md) for local Wokwi, Wokwi CLI,
+and cloud-to-hardware instructions.
+
+## Legacy Arduino prototype
+
+[`legacy-arduino-mega/`](legacy-arduino-mega/) preserves the original Arduino
+Mega circuit and library list. Its firmware remains at `../firmware/sketch.ino`.
+It is retained as project history and is not the active cloud-connected device.

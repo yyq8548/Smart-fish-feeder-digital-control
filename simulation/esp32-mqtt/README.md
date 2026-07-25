@@ -1,5 +1,7 @@
 # ESP32 MQTT Wokwi simulation
 
+[Run the public ESP32 MQTT digital twin in Wokwi](https://wokwi.com/projects/470496652964814849).
+
 This simulation replaces the Python-only telemetry source with the same ESP32
 state machine that can run on physical hardware:
 
@@ -16,6 +18,10 @@ DS18B20 + button <-> ESP32 <-> MQTT <-> MQTT bridge <-> FastAPI/dashboard
 - `verify_feeder.yaml` - automated hysteresis and pump-cycle scenario
 - `verify_closed_loop.yaml` - waits for a dashboard command and asserts its GPIO lifecycle
 - `amazon-root-ca-1.pem` - public root used by the default verified-TLS test broker
+
+The repository is the source of truth. The public Wokwi project is a published
+copy for interactive use; copy tested firmware or wiring changes there only
+after repository checks pass.
 
 ## Run it directly from this repository
 
