@@ -16,9 +16,10 @@ still requires a username/password and topic ACLs. Anonymous MQTT is disabled.
 Use a maintained Linux VPS with Docker Engine and the Docker Compose v2 plugin.
 Before starting the stack:
 
-1. Create DNS `A` records for the dashboard and MQTT hostnames, such as
-   `feeder.example.com` and `mqtt.example.com`, pointing to the VPS public IPv4
-   address.
+1. Create DNS `A` records for the dashboard, product demo, and MQTT hostnames,
+   such as `feeder.example.com`, `demo.example.com`, and `mqtt.example.com`,
+   pointing to the VPS public IPv4 address. For this deployment, the `demo`
+   record points to `159.223.188.90`.
 2. Create `AAAA` records only when the VPS is reachable over IPv6. A broken
    `AAAA` record commonly prevents certificate issuance and device connections.
 3. Allow inbound TCP `80`, `443`, and `8883` in both the cloud firewall and the
@@ -43,6 +44,10 @@ git check-ignore --quiet .env.production
 Replace every placeholder. Generate each secret independently; never reuse a
 value between the API key, credential pepper, operator password, JWT secret,
 MQTT HMAC secret, bridge password, and device broker password.
+
+Set `DEMO_DOMAIN=demo.smartfishfeeder.org`. The demo hostname serves only the
+static product video page. It does not proxy the API, receive application
+credentials, or join the private application and MQTT networks.
 
 ```bash
 openssl rand -hex 32
@@ -149,6 +154,8 @@ Replace the example domains in these commands:
 curl --fail --show-error https://feeder.example.com/health
 curl --fail --show-error https://feeder.example.com/api/health
 curl --fail --show-error https://feeder.example.com/api/openapi.json >/dev/null
+curl --fail --show-error https://demo.example.com/health
+curl --fail --show-error https://demo.example.com/ >/dev/null
 openssl s_client -connect mqtt.example.com:8883 \
   -servername mqtt.example.com </dev/null
 ```
@@ -246,6 +253,21 @@ docker compose --env-file .env.production \
 docker compose --env-file .env.production \
   -f docker-compose.production.yml up -d --build
 ```
+
+To deploy only a changed product-demo page without restarting the control
+services:
+
+```bash
+docker compose --env-file .env.production \
+  -f docker-compose.production.yml up -d --build --no-deps demo-site
+docker compose --env-file .env.production \
+  -f docker-compose.production.yml up -d traefik
+```
+
+Afterward, verify both `https://demo.smartfishfeeder.org/health` and the existing
+dashboard/API health endpoints. The README preview should open the demo hostname,
+and the page's **Open live dashboard** action should open
+`https://feeder.smartfishfeeder.org/`.
 
 Review release notes and vulnerability reports before changing pinned image
 versions. Apply VPS security updates, restrict SSH to keys, disable password

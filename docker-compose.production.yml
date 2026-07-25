@@ -164,6 +164,45 @@ services:
       retries: 12
       start_period: 10s
 
+  demo-site:
+    build: ./demo-site
+    restart: unless-stopped
+    expose:
+      - "8080"
+    networks:
+      - edge
+    logging: *default-logging
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=fish-feeder-edge
+      - "traefik.http.routers.feeder-demo.rule=Host(`${DEMO_DOMAIN:?Set DEMO_DOMAIN in .env.production}`)"
+      - traefik.http.routers.feeder-demo.entrypoints=websecure
+      - traefik.http.routers.feeder-demo.tls=true
+      - traefik.http.routers.feeder-demo.tls.certresolver=letsencrypt
+      - traefik.http.routers.feeder-demo.middlewares=feeder-demo-security
+      - traefik.http.routers.feeder-demo.service=feeder-demo
+      - traefik.http.services.feeder-demo.loadbalancer.server.port=8080
+      - traefik.http.middlewares.feeder-demo-security.headers.contenttypenosniff=true
+      - traefik.http.middlewares.feeder-demo-security.headers.framedeny=true
+      - traefik.http.middlewares.feeder-demo-security.headers.referrerpolicy=strict-origin-when-cross-origin
+      - traefik.http.middlewares.feeder-demo-security.headers.stsseconds=31536000
+      - traefik.http.middlewares.feeder-demo-security.headers.stspreload=false
+      - "traefik.http.middlewares.feeder-demo-security.headers.permissionspolicy=camera=(), microphone=(), geolocation=()"
+      - "traefik.http.middlewares.feeder-demo-security.headers.contentsecuritypolicy=default-src 'self'; base-uri 'self'; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; img-src 'self' data:; media-src 'self' https://github.com https://release-assets.githubusercontent.com https://objects.githubusercontent.com; object-src 'none'; script-src 'none'; style-src 'self'"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
   mqtt-init:
     image: eclipse-mosquitto:2.1.2-alpine
     user: "0:0"

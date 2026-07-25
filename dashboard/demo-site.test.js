@@ -39,3 +39,39 @@ describe("product demo site", () => {
     expect(dockerfile).toContain("HEALTHCHECK");
   });
 });
+
+describe("product demo production deployment", () => {
+  it("requires a dedicated hostname and HTTPS router", () => {
+    const envExample = readFileSync(resolve(repositoryRoot, ".env.production.example"), "utf8");
+    const compose = readFileSync(resolve(repositoryRoot, "docker-compose.production.yml"), "utf8");
+
+    expect(envExample).toContain("DEMO_DOMAIN=demo.example.com");
+    expect(compose).toContain("demo-site:");
+    expect(compose).toContain("build: ./demo-site");
+    expect(compose).toContain(
+      "traefik.http.routers.feeder-demo.rule=Host(`${DEMO_DOMAIN:?Set DEMO_DOMAIN in .env.production}`)",
+    );
+    expect(compose).toContain("traefik.http.routers.feeder-demo.entrypoints=websecure");
+    expect(compose).toContain("traefik.http.routers.feeder-demo.tls.certresolver=letsencrypt");
+    expect(compose).toContain("traefik.http.services.feeder-demo.loadbalancer.server.port=8080");
+    expect(compose).toContain(
+      "media-src 'self' https://github.com https://release-assets.githubusercontent.com",
+    );
+  });
+
+  it("keeps the public demo isolated from application data and private networks", () => {
+    const compose = readFileSync(resolve(repositoryRoot, "docker-compose.production.yml"), "utf8");
+    const serviceMatch = compose.match(
+      /\n  demo-site:\n([\s\S]*?)(?=\n  [a-z][a-z-]*:\n|\nvolumes:)/,
+    );
+
+    expect(serviceMatch).not.toBeNull();
+    const demoService = serviceMatch[0];
+    expect(demoService).toMatch(/\n    networks:\n      - edge\n/);
+    expect(demoService).toContain("read_only: true");
+    expect(demoService).toContain("no-new-privileges:true");
+    expect(demoService).toContain("healthcheck:");
+    expect(demoService).not.toMatch(/\n    (environment|volumes|depends_on):/);
+    expect(demoService).not.toMatch(/\n      - (app|mqtt|outbound)\n/);
+  });
+});
