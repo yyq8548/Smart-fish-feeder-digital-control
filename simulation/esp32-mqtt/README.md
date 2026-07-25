@@ -17,6 +17,10 @@ DS18B20 + button <-> ESP32 <-> MQTT <-> MQTT bridge <-> FastAPI/dashboard
 - `verify_closed_loop.yaml` - waits for a dashboard command and asserts its GPIO lifecycle
 - `amazon-root-ca-1.pem` - public root used by the default verified-TLS test broker
 
+The repository is the source of truth. The public Wokwi project is a published
+copy for interactive use; copy tested firmware or wiring changes there only
+after repository checks pass.
+
 ## Run it directly from this repository
 
 Install Arduino CLI, the ESP32 core, the four libraries in `libraries.txt`, and
