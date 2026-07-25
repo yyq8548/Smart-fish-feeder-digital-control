@@ -1,5 +1,7 @@
 # ESP32 MQTT Wokwi simulation
 
+[Run the public ESP32 MQTT digital twin in Wokwi](https://wokwi.com/projects/470496652964814849).
+
 This simulation replaces the Python-only telemetry source with the same ESP32
 state machine that can run on physical hardware:
 
