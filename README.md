@@ -23,12 +23,12 @@ This repository holds the web dashboard, FastAPI service, database, MQTT/TLS bro
 ## Product demo
 
 <p align="center">
-  <a href="https://github.com/yyq8548/Smart-fish-feeder-digital-control/releases/download/demo-video-v1/smart-fish-feeder-demo.mp4">
+  <a href="https://feeder.smartfishfeeder.org/">
     <img src="docs/images/smart-fish-feeder-control-demo.gif" alt="Feed Now moving from pending to claimed to completed on the Smart Fish Feeder control board" width="900">
   </a>
 </p>
 
-The preview runs automatically and shows a signed `FEED_NOW` command moving from pending to claimed to completed. Select it to watch the full 74-second cloud-to-hardware walkthrough.
+The preview runs automatically and shows a signed `FEED_NOW` command moving from pending to claimed to completed. Select it to open the live web demo.
 
 ## Live system
 
