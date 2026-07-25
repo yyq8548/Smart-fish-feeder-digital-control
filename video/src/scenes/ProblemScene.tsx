@@ -19,10 +19,10 @@ export const ProblemScene: React.FC = () => {
         src={staticFile("generated/media/aquarium.mp4")}
         muted
         loop
+        objectFit="cover"
         style={{
           width: "100%",
           height: "100%",
-          objectFit: "cover",
           filter: "saturate(0.78) brightness(0.48)",
         }}
       />

@@ -1,54 +1,67 @@
-# Remotion video
+# Smart Fish Feeder demo video
 
-<p align="center">
-  <a href="https://github.com/remotion-dev/logo">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://github.com/remotion-dev/logo/raw/main/animated-logo-banner-dark.apng">
-      <img alt="Animated Remotion Logo" src="https://github.com/remotion-dev/logo/raw/main/animated-logo-banner-light.gif">
-    </picture>
-  </a>
-</p>
+A 74-second Remotion product film showing the physical feeder, live dashboard, Feed Now command lifecycle, and cloud-to-ESP32 reliability controls.
 
-Welcome to your Remotion project!
+## Prerequisites
 
-## Commands
+- Node.js 24
+- pnpm
+- Python 3
+- Network access for Microsoft Edge TTS and the project owner's linked YouTube demo
 
-**Install Dependencies**
+On Windows, keep the working path reasonably short. Remotion's bundled Chrome and compositor executables can exceed the legacy path limit in deeply nested directories.
 
-```console
-npm i
+## Prepare media
+
+```powershell
+py -m pip install -r requirements.txt
+pnpm install --frozen-lockfile
+pnpm assets
 ```
 
-**Start Preview**
+The physical clip comes from the project owner's linked physical-device demo. The script also copies the dashboard screenshots and aquarium footage already stored in the repository.
 
-```console
-npm run dev
+## Generate voiceover and sound
+
+```powershell
+pnpm voiceover
+pnpm audio
 ```
 
-**Render video**
+Voiceover uses Microsoft Edge TTS with the `en-US-GuyNeural` voice. The ambient bed and interface sounds are generated locally from deterministic waveforms.
 
-```console
-npx remotion render
+## Preview in Remotion Studio
+
+```powershell
+pnpm studio
 ```
 
-**Upgrade Remotion**
+Open the `SmartFishFeederDemo` composition.
 
-```console
-npx remotion upgrade
+## Render
+
+```powershell
+pnpm render
 ```
 
-## Docs
+The H.264 MP4 is written to `out/smart-fish-feeder-demo.mp4`.
 
-Get started with Remotion by reading the [fundamentals page](https://www.remotion.dev/docs/the-fundamentals).
+## Verify output
 
-## Help
+```powershell
+pnpm test
+pnpm typecheck
+pnpm verify:output
+```
 
-We provide help on our [Discord server](https://discord.gg/6VzzNDwUwV).
+Verification requires H.264 video at 1920 by 1080, 30 FPS, with a duration between 60 and 75 seconds.
 
-## Issues
+## Generated files
 
-Found an issue with Remotion? [File an issue here](https://github.com/remotion-dev/remotion/issues/new).
+Generated media, voiceover, captions, stills, and renders are ignored by Git:
 
-## License
+- `public/generated/`
+- `stills/`
+- `out/`
 
-Note that for some entities a company license is needed. [Read the terms here](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md).
+Run the preparation, voiceover, audio, and render commands to reproduce them locally.

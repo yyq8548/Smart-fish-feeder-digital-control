@@ -22,10 +22,10 @@ export const PhysicalHook: React.FC = () => {
         muted
         trimBefore={0}
         trimAfter={6 * fps}
+        objectFit="cover"
         style={{
           width: "100%",
           height: "100%",
-          objectFit: "cover",
           filter: "saturate(0.88) contrast(1.08) brightness(0.72)",
         }}
       />

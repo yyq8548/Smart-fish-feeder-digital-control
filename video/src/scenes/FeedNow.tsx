@@ -100,10 +100,10 @@ export const FeedNow: React.FC = () => {
             muted
             trimBefore={3 * fps}
             trimAfter={6 * fps}
+            objectFit="cover"
             style={{
               width: "100%",
               aspectRatio: "16 / 9",
-              objectFit: "cover",
               display: "block",
             }}
           />

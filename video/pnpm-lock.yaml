@@ -33,6 +33,9 @@ importers:
       '@remotion/eslint-config-flat':
         specifier: 4.0.499
         version: 4.0.499(eslint@9.19.0(jiti@2.7.0))(typescript@5.9.3)
+      '@remotion/renderer':
+        specifier: 4.0.499
+        version: 4.0.499(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@types/node':
         specifier: 26.1.1
         version: 26.1.1

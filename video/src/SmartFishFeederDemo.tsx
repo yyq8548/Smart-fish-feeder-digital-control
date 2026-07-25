@@ -5,7 +5,6 @@ import {
   Sequence,
   Series,
   staticFile,
-  useCurrentFrame,
   useVideoConfig,
 } from "remotion";
 import {CaptionOverlay} from "./components/CaptionOverlay";
@@ -29,18 +28,18 @@ const SCENE_COMPONENTS: Record<SceneId, React.FC> = {
 };
 
 const AmbientTrack: React.FC = () => {
-  const frame = useCurrentFrame();
   const {durationInFrames} = useVideoConfig();
-  const volume = interpolate(
-    frame,
-    [Math.max(0, durationInFrames - 45), durationInFrames],
-    [0.1, 0],
-    {extrapolateLeft: "clamp", extrapolateRight: "clamp"},
-  );
   return (
     <Audio
       src={staticFile("generated/audio/ambient.wav")}
-      volume={volume}
+      volume={(audioFrame) =>
+        interpolate(
+          audioFrame,
+          [Math.max(0, durationInFrames - 45), durationInFrames],
+          [0.1, 0],
+          {extrapolateLeft: "clamp", extrapolateRight: "clamp"},
+        )
+      }
     />
   );
 };
