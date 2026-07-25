@@ -46,9 +46,7 @@ def test_wokwi_contains_virtual_esp32_and_feeder_hardware() -> None:
 
 
 def test_legacy_arduino_mega_is_archived_outside_primary_entry_point() -> None:
-    legacy_diagram = json.loads(
-        (LEGACY_SIMULATION / "diagram.json").read_text(encoding="utf-8")
-    )
+    legacy_diagram = json.loads((LEGACY_SIMULATION / "diagram.json").read_text(encoding="utf-8"))
     parts = legacy_diagram["parts"]
     assert isinstance(parts, list)
     assert any(part["type"] == "wokwi-arduino-mega" for part in parts)
