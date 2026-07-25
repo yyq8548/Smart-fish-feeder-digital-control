@@ -1,0 +1,42 @@
+{
+  "name": "video",
+  "version": "1.0.0",
+  "description": "Smart Fish Feeder product demo video",
+  "repository": {},
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@remotion/captions": "4.0.499",
+    "@remotion/media": "4.0.499",
+    "mediabunny": "1.51.0",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "remotion": "4.0.499"
+  },
+  "devDependencies": {
+    "@remotion/cli": "4.0.499",
+    "@remotion/eslint-config-flat": "4.0.499",
+    "@remotion/renderer": "4.0.499",
+    "@types/node": "26.1.1",
+    "@types/react": "19.2.17",
+    "@types/web": "0.0.166",
+    "eslint": "9.19.0",
+    "prettier": "3.8.1",
+    "typescript": "5.9.3",
+    "vitest": "4.1.10"
+  },
+  "scripts": {
+    "assets": "node --strip-types scripts/prepare-assets.ts",
+    "audio": "node --strip-types scripts/generate-audio-bed.ts",
+    "voiceover": "node --strip-types scripts/generate-voiceover.ts",
+    "studio": "remotion studio src/index.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "render": "remotion render src/index.ts SmartFishFeederDemo out/smart-fish-feeder-demo.mp4 --codec=h264 --audio-codec=aac --crf=18",
+    "verify:output": "node --strip-types scripts/verify-output.ts out/smart-fish-feeder-demo.mp4"
+  },
+  "sideEffects": [
+    "*.css"
+  ]
+}

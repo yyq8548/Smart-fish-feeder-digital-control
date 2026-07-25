@@ -14,6 +14,8 @@ venv/
 Thumbs.db
 .vscode/
 .idea/
+.worktrees/
+.superpowers/
 
 # Node / frontend optional
 node_modules/
@@ -30,3 +32,8 @@ coverage/
 .env.*
 !.env.example
 !.env.production.example
+
+# Remotion demo video generated media
+video/public/generated/
+video/out/
+video/stills/
