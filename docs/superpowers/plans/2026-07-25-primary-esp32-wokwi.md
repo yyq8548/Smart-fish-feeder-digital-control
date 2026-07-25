@@ -110,7 +110,6 @@ git commit -m "Archive legacy Arduino Mega Wokwi circuit"
 ### Task 2: Make documentation identify ESP32 as primary
 
 **Files:**
-- Modify: `simulation/tests/test_wokwi_contract.py`
 - Modify: `simulation/README.md`
 - Modify: `simulation/esp32-mqtt/README.md`
 - Modify: `docs/wiring.md`
@@ -119,38 +118,7 @@ git commit -m "Archive legacy Arduino Mega Wokwi circuit"
 - Consumes: `SIMULATION` and `LEGACY_SIMULATION` paths from Task 1.
 - Produces: one unambiguous repository simulation entry point: `simulation/esp32-mqtt/`.
 
-- [ ] **Step 1: Write the failing documentation contract**
-
-Add:
-
-```python
-def test_repository_docs_present_esp32_as_primary_simulation() -> None:
-    simulation_readme = (ROOT / "simulation" / "README.md").read_text(
-        encoding="utf-8"
-    )
-    wiring = (ROOT / "docs" / "wiring.md").read_text(encoding="utf-8")
-
-    assert "Primary simulation" in simulation_readme
-    assert "`esp32-mqtt/`" in simulation_readme
-    assert "`legacy-arduino-mega/`" in simulation_readme
-    assert simulation_readme.index("ESP32 DevKit v1") < simulation_readme.index(
-        "Arduino Mega"
-    )
-    assert "# ESP32 / Wokwi Wiring" in wiring
-    assert "simulation/legacy-arduino-mega/" in wiring
-```
-
-- [ ] **Step 2: Run the test and verify RED**
-
-Run:
-
-```powershell
-python -m pytest simulation/tests/test_wokwi_contract.py::test_repository_docs_present_esp32_as_primary_simulation -v
-```
-
-Expected: FAIL because the current simulation README calls both layouts retained peers and wiring starts with Arduino Mega.
-
-- [ ] **Step 3: Rewrite the short simulation entry point**
+- [ ] **Step 1: Rewrite the short simulation entry point**
 
 Replace `simulation/README.md` with:
 
@@ -173,7 +141,7 @@ Mega circuit and library list. Its firmware remains at `../firmware/sketch.ino`.
 It is retained as project history and is not the active cloud-connected device.
 ```
 
-- [ ] **Step 4: Make wiring documentation ESP32-first**
+- [ ] **Step 2: Make wiring documentation ESP32-first**
 
 Replace `docs/wiring.md` with:
 
@@ -210,7 +178,7 @@ The original Mega circuit is preserved under
 `firmware/sketch.ino`.
 ```
 
-- [ ] **Step 5: Add public-project source-of-truth text**
+- [ ] **Step 3: Add public-project source-of-truth text**
 
 Add under the `simulation/esp32-mqtt/README.md` file list:
 
@@ -220,7 +188,7 @@ copy for interactive use; copy tested firmware or wiring changes there only
 after repository checks pass.
 ```
 
-- [ ] **Step 6: Run documentation and ESP32 contracts**
+- [ ] **Step 4: Review rendered documentation and run ESP32 contracts**
 
 Run:
 
@@ -230,10 +198,10 @@ python -m pytest simulation/tests/test_wokwi_contract.py -v
 
 Expected: all tests PASS.
 
-- [ ] **Step 7: Commit the primary-simulation documentation**
+- [ ] **Step 5: Commit the primary-simulation documentation**
 
 ```powershell
-git add simulation/tests/test_wokwi_contract.py simulation/README.md simulation/esp32-mqtt/README.md docs/wiring.md
+git add simulation/README.md simulation/esp32-mqtt/README.md docs/wiring.md
 git commit -m "Present ESP32 as primary Wokwi simulation"
 ```
 
@@ -242,7 +210,6 @@ git commit -m "Present ESP32 as primary Wokwi simulation"
 ### Task 3: Publish the public ESP32 Wokwi project and make it the main link
 
 **Files:**
-- Modify: `simulation/tests/test_wokwi_contract.py`
 - Modify: `README.md`
 - Modify: `simulation/esp32-mqtt/README.md`
 - External: new public `https://wokwi.com/projects/<numeric-project-id>`
@@ -254,36 +221,7 @@ git commit -m "Present ESP32 as primary Wokwi simulation"
 - Produces: `PUBLIC_ESP32_WOKWI_URL`, a public project URL referenced by both
   README files.
 
-- [ ] **Step 1: Write the failing main-link contract**
-
-Add:
-
-```python
-def test_main_readme_links_public_esp32_before_legacy_mega() -> None:
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    public_link = re.search(
-        r"\[ESP32 MQTT Wokwi simulation\]\((https://wokwi\.com/projects/\d+)\)",
-        readme,
-    )
-    assert public_link is not None
-    assert public_link.group(1) != "https://wokwi.com/projects/468425567572330497"
-    assert "[Legacy Arduino Mega Wokwi simulation]" in readme
-    assert readme.index("[ESP32 MQTT Wokwi simulation]") < readme.index(
-        "[Legacy Arduino Mega Wokwi simulation]"
-    )
-```
-
-- [ ] **Step 2: Run the link test and verify RED**
-
-Run:
-
-```powershell
-python -m pytest simulation/tests/test_wokwi_contract.py::test_main_readme_links_public_esp32_before_legacy_mega -v
-```
-
-Expected: FAIL because the README has no public ESP32 project link and presents the old project as the original simulation.
-
-- [ ] **Step 3: Open a new Wokwi ESP32 project**
+- [ ] **Step 1: Open a new Wokwi ESP32 project**
 
 Open:
 
@@ -294,7 +232,7 @@ https://wokwi.com/projects/new/esp32
 If sign-in blocks saving or publishing, ask the user to sign in and resume in
 the same browser.
 
-- [ ] **Step 4: Copy only safe repository files into Wokwi**
+- [ ] **Step 2: Copy only safe repository files into Wokwi**
 
 Set:
 
@@ -309,7 +247,7 @@ Do not add `feeder_secrets.h`, `.env`, manufacturing bundles, VPS values, API
 keys, MQTT usernames/passwords, production device UIDs, or production HMAC
 secrets.
 
-- [ ] **Step 5: Run and inspect the public project before publishing**
+- [ ] **Step 3: Run and inspect the public project before publishing**
 
 Confirm:
 
@@ -323,7 +261,7 @@ Confirm:
 - pressing `F` starts forward feed, stops it, then starts reverse cleaning;
 - no production value appears in editor files or serial output.
 
-- [ ] **Step 6: Save publicly and record the numeric URL**
+- [ ] **Step 4: Save publicly and record the numeric URL**
 
 Save the project as:
 
@@ -337,7 +275,7 @@ Copy its final URL in this form:
 https://wokwi.com/projects/<numeric-project-id>
 ```
 
-- [ ] **Step 7: Replace the README project links**
+- [ ] **Step 5: Replace the README project links**
 
 In the main README links section, replace:
 
@@ -357,7 +295,7 @@ with:
 Replace `PUBLIC_ESP32_WOKWI_URL` with the saved numeric URL. Add the same URL
 near the top of `simulation/esp32-mqtt/README.md`.
 
-- [ ] **Step 8: Run the link test and full Wokwi contract suite**
+- [ ] **Step 6: Open both README links and run the full Wokwi contract suite**
 
 Run:
 
@@ -367,10 +305,10 @@ python -m pytest simulation/tests/test_wokwi_contract.py -v
 
 Expected: all tests PASS.
 
-- [ ] **Step 9: Commit the public ESP32 link**
+- [ ] **Step 7: Commit the public ESP32 link**
 
 ```powershell
-git add README.md simulation/esp32-mqtt/README.md simulation/tests/test_wokwi_contract.py
+git add README.md simulation/esp32-mqtt/README.md
 git commit -m "Link public ESP32 Wokwi digital twin"
 ```
 
