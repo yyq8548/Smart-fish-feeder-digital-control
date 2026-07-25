@@ -168,5 +168,7 @@ jobs:
       - run: sh -n deploy/mosquitto/init-passwords.sh
       - name: Test Mosquitto 2.1 password initialization
         run: sh scripts/test-mosquitto-init.sh
+      - name: Build and smoke-test product demo
+        run: bash scripts/test-demo-site.sh
       - name: Build and smoke-test Compose stack
         run: bash scripts/compose-smoke.sh
