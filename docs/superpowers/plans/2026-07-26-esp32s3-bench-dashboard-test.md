@@ -624,9 +624,9 @@ $content = ($changed | Where-Object { Test-Path $_ } | ForEach-Object {
   Get-Content -Raw -LiteralPath $_
 }) -join "`n"
 $blockedPattern = @(
-  '159' + '\.223' + '\.188' + '\.90',
-  'yuyeqiao' + '86@gmail' + '\.com',
-  'FISH_FEEDER_' + 'SMTP_' + 'PASSWORD'
+  ('159' + '\.223' + '\.188' + '\.90'),
+  ('yuyeqiao' + '86@gmail' + '\.com'),
+  ('FISH_FEEDER_' + 'SMTP_' + 'PASSWORD')
 ) -join '|'
 if ($content -match $blockedPattern) {
   throw 'Production data found in feature diff'
