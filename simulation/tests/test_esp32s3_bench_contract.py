@@ -1,5 +1,5 @@
-import re
 import os
+import re
 import shutil
 import subprocess
 import textwrap
@@ -21,9 +21,7 @@ def _native_cpp_compiler() -> str | None:
         return None
 
     winget_packages = Path(local_app_data) / "Microsoft" / "WinGet" / "Packages"
-    for compiler in sorted(
-        winget_packages.glob("BrechtSanders.WinLibs.POSIX.UCRT_*/mingw64/bin/g++.exe")
-    ):
+    for compiler in sorted(winget_packages.glob("BrechtSanders.WinLibs.POSIX.UCRT_*/mingw64/bin/g++.exe")):
         if compiler.is_file():
             return str(compiler)
     return None
@@ -82,10 +80,7 @@ def test_bench_temperature_source_maps_adc_to_two_through_eight_celsius() -> Non
         "temperatureSensor.getTempCByIndex(0)",
     ):
         assert contract in source
-    assert (
-        "BENCH_TEMPERATURE_MIN_C + normalized * "
-        "(BENCH_TEMPERATURE_MAX_C - BENCH_TEMPERATURE_MIN_C)"
-    ) in source
+    assert ("BENCH_TEMPERATURE_MIN_C + normalized * " "(BENCH_TEMPERATURE_MAX_C - BENCH_TEMPERATURE_MIN_C)") in source
 
 
 def test_bench_mode_skips_ds18b20_initialization_and_prints_pin_map() -> None:
@@ -95,9 +90,7 @@ def test_bench_mode_skips_ds18b20_initialization_and_prints_pin_map() -> None:
     assert 'Serial.printf("Bench pins: ADC=%u cooling=%u enable=%u forward=%u reverse=%u\\n"' in source
 
 
-def test_native_cpp_compiler_resolves_winget_winlibs_without_path(
-    monkeypatch, tmp_path: Path
-) -> None:
+def test_native_cpp_compiler_resolves_winget_winlibs_without_path(monkeypatch, tmp_path: Path) -> None:
     managed_compiler = (
         tmp_path
         / "Microsoft"
@@ -159,9 +152,7 @@ def test_bench_profile_is_sensor_ready_before_first_command(tmp_path: Path) -> N
             capture_output=True,
         )
         assert compile_result.returncode == 0, compile_result.stderr
-        run_result = subprocess.run(
-            [str(executable)], text=True, capture_output=True, env=compiler_environment
-        )
+        run_result = subprocess.run([str(executable)], text=True, capture_output=True, env=compiler_environment)
         assert run_result.returncode == 0, run_result.stderr
 
 
@@ -169,6 +160,6 @@ def test_ci_compiles_the_esp32s3_bench_profile_with_the_pinned_esp32_core() -> N
     workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     assert "Compile ESP32-S3 bench firmware" in workflow
     assert "--fqbn esp32:esp32:esp32s3" in workflow
-    assert 'build.extra_flags=-DFEEDER_BENCH_S3=1' in workflow
+    assert "build.extra_flags=-DFEEDER_BENCH_S3=1" in workflow
     assert "--build-path /tmp/esp32s3-bench" in workflow
     assert workflow.count("arduino-cli core install esp32:esp32@2.0.17") == 2
