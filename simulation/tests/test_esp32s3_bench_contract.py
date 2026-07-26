@@ -44,3 +44,28 @@ def test_active_pin_aliases_keep_bench_and_production_profiles_separate() -> Non
     ):
         assert f"ACTIVE_{name} = BENCH_{name};" in source
         assert f"ACTIVE_{name} = {name};" in source
+
+
+def test_bench_temperature_source_maps_adc_to_two_through_eight_celsius() -> None:
+    source = _source()
+    for contract in (
+        "constexpr uint16_t BENCH_ADC_MAX = 4095;",
+        "constexpr float BENCH_TEMPERATURE_MIN_C = 2.0F;",
+        "constexpr float BENCH_TEMPERATURE_MAX_C = 8.0F;",
+        "constexpr uint8_t BENCH_ADC_SAMPLE_COUNT = 8;",
+        "float readTemperatureSourceC()",
+        "analogRead(ACTIVE_TEMP_SENSOR_PIN)",
+        "temperatureSensor.getTempCByIndex(0)",
+    ):
+        assert contract in source
+    assert (
+        "BENCH_TEMPERATURE_MIN_C + normalized * "
+        "(BENCH_TEMPERATURE_MAX_C - BENCH_TEMPERATURE_MIN_C)"
+    ) in source
+
+
+def test_bench_mode_skips_ds18b20_initialization_and_prints_pin_map() -> None:
+    source = _source()
+    assert "#if !FEEDER_BENCH_S3\n  temperatureSensor.begin();" in source
+    assert 'Serial.println("ESP32-S3 bench mode enabled");' in source
+    assert 'Serial.printf("Bench pins: ADC=%u cooling=%u enable=%u forward=%u reverse=%u\\n"' in source

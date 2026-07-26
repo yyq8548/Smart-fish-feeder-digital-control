@@ -129,6 +129,10 @@ constexpr float TEMP_LOW_THRESHOLD_C = 3.0F;
 constexpr float TEMP_HIGH_THRESHOLD_C = 5.0F;
 constexpr float API_MIN_TEMPERATURE_C = -20.0F;
 constexpr float API_MAX_TEMPERATURE_C = 80.0F;
+constexpr uint16_t BENCH_ADC_MAX = 4095;
+constexpr float BENCH_TEMPERATURE_MIN_C = 2.0F;
+constexpr float BENCH_TEMPERATURE_MAX_C = 8.0F;
+constexpr uint8_t BENCH_ADC_SAMPLE_COUNT = 8;
 
 constexpr uint32_t FEED_DURATION_MS = 10000;
 constexpr uint32_t POST_FEED_WAIT_MS = 2000;
@@ -994,22 +998,41 @@ void abortForSensorError() {
   failActiveCommand("temperature_sensor_error");
 }
 
+float readTemperatureSourceC() {
+#if FEEDER_BENCH_S3
+  uint32_t total = 0;
+  for (uint8_t sample = 0; sample < BENCH_ADC_SAMPLE_COUNT; ++sample) {
+    total += static_cast<uint32_t>(analogRead(ACTIVE_TEMP_SENSOR_PIN));
+  }
+  const float average = static_cast<float>(total) / BENCH_ADC_SAMPLE_COUNT;
+  const float normalized = constrain(average / BENCH_ADC_MAX, 0.0F, 1.0F);
+  return BENCH_TEMPERATURE_MIN_C + normalized * (BENCH_TEMPERATURE_MAX_C - BENCH_TEMPERATURE_MIN_C);
+#else
+  temperatureSensor.requestTemperatures();
+  return temperatureSensor.getTempCByIndex(0);
+#endif
+}
+
 void readTemperature(uint32_t nowMs) {
   if (sensorInitialized && nowMs - lastSensorReadAtMs < SENSOR_INTERVAL_MS) {
     return;
   }
 
   lastSensorReadAtMs = nowMs;
-  temperatureSensor.requestTemperatures();
-  const float readingC = temperatureSensor.getTempCByIndex(0);
-  const bool validReading = isfinite(readingC) && readingC != DEVICE_DISCONNECTED_C &&
+  const float readingC = readTemperatureSourceC();
+#if FEEDER_BENCH_S3
+  const bool disconnectedReading = false;
+#else
+  const bool disconnectedReading = readingC == DEVICE_DISCONNECTED_C;
+#endif
+  const bool validReading = isfinite(readingC) && !disconnectedReading &&
                             readingC >= API_MIN_TEMPERATURE_C && readingC <= API_MAX_TEMPERATURE_C;
 
   if (!validReading) {
     const bool errorIsNew = !sensorInitialized || sensorHealthy;
     sensorInitialized = true;
     sensorHealthy = false;
-    sensorDisconnected = readingC == DEVICE_DISCONNECTED_C;
+    sensorDisconnected = disconnectedReading;
     abortForSensorError();
     if (errorIsNew) {
       enqueueTelemetry("temperature_sensor_error", true, activeScheduleId);
@@ -1641,8 +1664,14 @@ void setup() {
   stopPump();
   digitalWrite(ACTIVE_COOLING_OUTPUT_PIN, LOW);
 
+#if FEEDER_BENCH_S3
+  pinMode(ACTIVE_TEMP_SENSOR_PIN, INPUT);
+  analogReadResolution(12);
+#endif
+#if !FEEDER_BENCH_S3
   temperatureSensor.begin();
   temperatureSensor.setResolution(10);
+#endif
 
   bootNonce = esp_random() ^ static_cast<uint32_t>(ESP.getEfuseMac());
   snprintf(
@@ -1688,6 +1717,15 @@ void setup() {
   }
 
   Serial.println("Smart Fish Feeder ESP32 MQTT firmware started");
+#if FEEDER_BENCH_S3
+  Serial.println("ESP32-S3 bench mode enabled");
+  Serial.printf("Bench pins: ADC=%u cooling=%u enable=%u forward=%u reverse=%u\n",
+                ACTIVE_TEMP_SENSOR_PIN,
+                ACTIVE_COOLING_OUTPUT_PIN,
+                ACTIVE_PUMP_ENABLE_PIN,
+                ACTIVE_PUMP_FORWARD_PIN,
+                ACTIVE_PUMP_REVERSE_PIN);
+#endif
   Serial.print("Telemetry topic: ");
   Serial.println(mqttTelemetryTopic);
   Serial.print("Command topic: ");
