@@ -84,6 +84,18 @@ account.
 Never commit the generated header, MQTT password, API key, HMAC secret, Wi-Fi
 password, or claim bundle.
 
+## Wokwi preview
+
+Open the
+[public ESP32-S3 bench simulation](https://wokwi.com/projects/470590144176819201).
+It reproduces the bench GPIO map without production credentials. Turn its
+potentiometer to change the simulated temperature, press the green button for a
+local feeding cycle, or enter `FEED_NOW` and `CLEAN_PUMP` in the serial monitor.
+
+The preview validates ADC mapping, LED wiring, and output sequencing. The
+authenticated Dashboard → MQTT → signed-result path remains covered by the
+repository's private closed-loop test and the physical acceptance steps below.
+
 ## Acceptance
 
 The acceptance path is Dashboard → MQTT → GPIO → signed completion: submit a

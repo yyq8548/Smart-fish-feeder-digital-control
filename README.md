@@ -393,6 +393,7 @@ firmware/esp32_mqtt/           Physical ESP32 MQTT/TLS firmware
 firmware/sketch.ino            Preserved original Arduino Mega prototype
 mock_device/                   Local device simulator and MQTT bridge
 simulation/esp32-mqtt/         Wokwi ESP32 virtual hardware
+simulation/esp32s3-bench/      Public ESP32-S3 no-load circuit preview
 scripts/manufacture_device.py  One-command device bundle and claim-QR generator
 scripts/production_monitor.py  Host-level health, log, offline-device, and email alert monitor
 scripts/production_restore_drill.sh  Isolated SQLite restore and evidence report
@@ -410,6 +411,8 @@ docker-compose.production.yml  HTTPS and MQTT/TLS production stack
 
 ## Additional demonstrations
 
+- [ESP32-S3 bench Wokwi simulation](https://wokwi.com/projects/470590144176819201)
+- [ESP32-S3 bench simulation instructions](simulation/esp32s3-bench/README.md)
 - [ESP32 MQTT Wokwi simulation](https://wokwi.com/projects/470496652964814849)
 - [ESP32 MQTT simulation instructions](simulation/esp32-mqtt/README.md)
 - [Legacy Arduino Mega Wokwi simulation](https://wokwi.com/projects/468425567572330497)

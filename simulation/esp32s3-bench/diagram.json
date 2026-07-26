@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "author": "Smart Fish Feeder",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-s3-devkitc-1",
+      "id": "esp",
+      "top": 0,
+      "left": -20,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "temperaturePot",
+      "top": -150,
+      "left": -220,
+      "attrs": { "value": "512", "label": "Temperature 2-8 C" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "manualFeed",
+      "top": 230,
+      "left": -220,
+      "attrs": {
+        "color": "green",
+        "label": "Local Feed",
+        "key": "F",
+        "bounce": "0"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "coolingLed",
+      "top": -125,
+      "left": 360,
+      "attrs": { "color": "blue", "label": "Cooling" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "enableLed",
+      "top": -35,
+      "left": 360,
+      "attrs": { "color": "yellow", "label": "Pump Enable" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "feedLed",
+      "top": 55,
+      "left": 360,
+      "attrs": { "color": "green", "label": "Feed Forward" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "cleanLed",
+      "top": 145,
+      "left": 360,
+      "attrs": { "color": "red", "label": "Clean Reverse" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "coolingResistor",
+      "top": -87,
+      "left": 280,
+      "attrs": { "value": "470" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "enableResistor",
+      "top": 3,
+      "left": 280,
+      "attrs": { "value": "470" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "feedResistor",
+      "top": 93,
+      "left": 280,
+      "attrs": { "value": "470" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "cleanResistor",
+      "top": 183,
+      "left": 280,
+      "attrs": { "value": "470" }
+    }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "temperaturePot:VCC", "esp:3V3", "red", [] ],
+    [ "temperaturePot:GND", "esp:GND.1", "black", [] ],
+    [ "temperaturePot:SIG", "esp:1", "green", [] ],
+    [ "manualFeed:1.l", "esp:18", "green", [] ],
+    [ "manualFeed:2.r", "esp:GND.1", "black", [] ],
+    [ "esp:5", "coolingResistor:1", "blue", [] ],
+    [ "coolingResistor:2", "coolingLed:A", "blue", [] ],
+    [ "coolingLed:C", "esp:GND.2", "black", [] ],
+    [ "esp:6", "enableResistor:1", "yellow", [] ],
+    [ "enableResistor:2", "enableLed:A", "yellow", [] ],
+    [ "enableLed:C", "esp:GND.2", "black", [] ],
+    [ "esp:7", "feedResistor:1", "green", [] ],
+    [ "feedResistor:2", "feedLed:A", "green", [] ],
+    [ "feedLed:C", "esp:GND.2", "black", [] ],
+    [ "esp:15", "cleanResistor:1", "red", [] ],
+    [ "cleanResistor:2", "cleanLed:A", "red", [] ],
+    [ "cleanLed:C", "esp:GND.2", "black", [] ]
+  ],
+  "dependencies": {}
+}
