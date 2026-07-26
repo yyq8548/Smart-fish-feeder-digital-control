@@ -1,0 +1,86 @@
+# ESP32-S3 Bench-to-Dashboard Test
+
+This no-load circuit validates the secure dashboard-to-ESP32 command loop with
+a potentiometer and four LED segments. It does not validate a pump, motor
+driver, Peltier module, DS18B20, or load power supply.
+
+## Parts
+
+- Freenove ESP32-S3 WROOM board and USB data cable
+- breadboard and jumper wires
+- one three-pin potentiometer
+- four independently wired LED-bar segments
+- four 470 Ω resistors; 330 Ω through 1 kΩ is acceptable
+
+Do not connect the SG90 servo without a separate regulated 5 V supply. Never
+power it from the ESP32 3.3 V pin.
+
+## Wiring
+
+| ESP32-S3 | Connection | Displayed state |
+| --- | --- | --- |
+| GPIO1 | potentiometer center pin | simulated 2.0–8.0°C |
+| GPIO5 | resistor → LED segment → GND | cooling |
+| GPIO6 | resistor → LED segment → GND | pump enable |
+| GPIO7 | resistor → LED segment → GND | feed/forward |
+| GPIO15 | resistor → LED segment → GND | clean/reverse |
+| GPIO18 | optional momentary jumper to GND | local feed |
+| 3V3/GND | potentiometer outer pins and breadboard rails | low-voltage power |
+
+Each LED segment requires its own 330 Ω–1 kΩ resistor (470 Ω recommended).
+Identify LED-bar polarity with a 1 kΩ resistor before connecting GPIOs.
+
+## Build
+
+```powershell
+arduino-cli compile `
+  --fqbn esp32:esp32:esp32s3 `
+  --build-property "build.extra_flags=-DFEEDER_BENCH_S3=1" `
+  firmware\esp32_mqtt
+```
+
+Select **ESP32S3 Dev Module** when using Arduino IDE and define
+`FEEDER_BENCH_S3=1` in the build flags.
+
+## Provision and claim
+
+Create a dedicated manufacturing bundle such as `bench-feeder-s3-001` with
+the existing manufacturing flow. The password prompt is intentionally a
+placeholder secret input: enter an administrator password only at the prompt;
+never place it in this file, a shell history, or a command argument.
+
+```powershell
+$secureAdminPassword = Read-Host "Administrator password" -AsSecureString
+$env:FISH_FEEDER_ADMIN_PASSWORD = [Net.NetworkCredential]::new("", $secureAdminPassword).Password
+python scripts/manufacture_device.py `
+  --api-url https://feeder.smartfishfeeder.org/api `
+  --admin-username admin `
+  --device-uid bench-feeder-s3-001 `
+  --name "ESP32-S3 bench feeder 001" `
+  --mqtt-host mqtt.smartfishfeeder.org `
+  --mqtt-root-ca-file simulation/esp32-mqtt/amazon-root-ca-1.pem `
+  --output-dir build/manufacturing/bench-feeder-s3-001
+Remove-Item Env:FISH_FEEDER_ADMIN_PASSWORD
+```
+
+Copy its ignored `feeder_secrets.h` into the firmware directory, flash the
+board, enter Wi-Fi through the existing `FishFeeder-...` SoftAP page, and
+claim the one-time QR with a verified customer account.
+
+Never commit the generated header, MQTT password, API key, HMAC secret, Wi-Fi
+password, or claim bundle.
+
+## Acceptance
+
+The acceptance path is Dashboard → MQTT → GPIO → signed completion: submit a
+dashboard command, verify the corresponding LED states, then verify the ESP32
+returns the signed terminal result recorded by the dashboard.
+
+1. Confirm the serial monitor prints `ESP32-S3 bench mode enabled`.
+2. Confirm the dashboard shows the bench UID online.
+3. Turn the potentiometer and observe temperature updates every two seconds.
+4. Test approximately 2.5°C, 5.0°C, and 6.0°C.
+5. Submit `FEED_NOW`; observe enable+forward, pause, enable+reverse, then idle.
+6. Confirm command history reaches `COMPLETED`.
+7. Submit `CLEAN_PUMP`; observe only enable+reverse.
+8. Disconnect/reconnect Wi-Fi and reboot; verify recovery without replay.

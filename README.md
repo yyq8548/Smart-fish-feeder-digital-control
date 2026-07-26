@@ -258,6 +258,9 @@ In a non-interactive shell, set `FISH_FEEDER_ADMIN_PASSWORD` to the plaintext va
 
 Never commit `feeder_secrets.h`. Follow the [physical commissioning checklist](docs/physical_commissioning.md) and [wiring guide](docs/wiring.md#networked-esp32-control-wiring) before connecting powered hardware.
 
+To validate the complete cloud command loop without a pump or external power
+supply, use the [ESP32-S3 no-load bench test](docs/esp32s3_bench_test.md).
+
 ### ESP32 pin map
 
 | ESP32 pin | Connected component | Purpose |

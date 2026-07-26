@@ -13,6 +13,14 @@ ESP32 DevKit v1.
 | GPIO 33 | L293D enable input | Pump enable |
 | 3.3 V / GND | DS18B20 and logic reference | Sensor power and common ground |
 
+## No-load ESP32-S3 bench circuit
+
+The Freenove ESP32-S3 test circuit uses a different, S3-safe pin map and
+simulates temperature with a potentiometer. It does not replace the production
+DS18B20 or actuator-driver wiring.
+
+Follow [ESP32-S3 Bench-to-Dashboard Test](esp32s3_bench_test.md).
+
 Do not power the pump or Peltier module from the ESP32. Use a correctly rated,
 fused actuator supply and connect its ground to the ESP32/driver logic ground.
 The Peltier switch must be a 3.3 V logic-level MOSFET or a compatible driver;
