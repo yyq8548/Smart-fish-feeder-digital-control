@@ -30,19 +30,7 @@ power it from the ESP32 3.3 V pin.
 Each LED segment requires its own 330 Ω–1 kΩ resistor (470 Ω recommended).
 Identify LED-bar polarity with a 1 kΩ resistor before connecting GPIOs.
 
-## Build
-
-```powershell
-arduino-cli compile `
-  --fqbn esp32:esp32:esp32s3 `
-  --build-property "build.extra_flags=-DFEEDER_BENCH_S3=1" `
-  firmware\esp32_mqtt
-```
-
-Select **ESP32S3 Dev Module** when using Arduino IDE and define
-`FEEDER_BENCH_S3=1` in the build flags.
-
-## Provision and claim
+## Provision, build, and flash
 
 Create a dedicated manufacturing bundle such as `bench-feeder-s3-001` with
 the existing manufacturing flow. The password prompt is intentionally a
@@ -63,9 +51,35 @@ python scripts/manufacture_device.py `
 Remove-Item Env:FISH_FEEDER_ADMIN_PASSWORD
 ```
 
-Copy its ignored `feeder_secrets.h` into the firmware directory, flash the
-board, enter Wi-Fi through the existing `FishFeeder-...` SoftAP page, and
-claim the one-time QR with a verified customer account.
+Before compiling, copy the generated, ignored device header into the firmware
+directory:
+
+```powershell
+Copy-Item `
+  -LiteralPath build\manufacturing\bench-feeder-s3-001\feeder_secrets.h `
+  -Destination firmware\esp32_mqtt\feeder_secrets.h
+```
+
+Connect the board, enter its serial port when prompted, and compile and upload
+the provisioned ESP32-S3 bench image:
+
+```powershell
+$benchPort = Read-Host "ESP32-S3 serial port (for example, COM7)"
+arduino-cli compile --upload `
+  --port $benchPort `
+  --fqbn esp32:esp32:esp32s3 `
+  --build-property "build.extra_flags=-DFEEDER_BENCH_S3=1" `
+  firmware\esp32_mqtt
+```
+
+Keep `FEEDER_BENCH_S3=1` on every rebuild and upload. Recompiling without that
+flag selects the production/classic ESP32 pins and is unsafe for this bench
+wiring. When using Arduino IDE, select **ESP32S3 Dev Module** and define
+`FEEDER_BENCH_S3=1` in the build flags before compiling and uploading.
+
+Only after the upload succeeds, enter Wi-Fi through the existing
+`FishFeeder-...` SoftAP page and claim the one-time QR with a verified customer
+account.
 
 Never commit the generated header, MQTT password, API key, HMAC secret, Wi-Fi
 password, or claim bundle.

@@ -70,6 +70,13 @@ jobs:
         run: |
           cp firmware/esp32_mqtt/feeder_secrets.example.h firmware/esp32_mqtt/feeder_secrets.h
           arduino-cli compile --fqbn esp32:esp32:esp32 --build-path /tmp/esp32-tls firmware/esp32_mqtt
+      - name: Compile ESP32-S3 bench TLS firmware
+        run: >-
+          arduino-cli compile
+          --fqbn esp32:esp32:esp32s3
+          --build-property "build.extra_flags=-DFEEDER_BENCH_S3=1"
+          --build-path /tmp/esp32s3-bench-tls
+          firmware/esp32_mqtt
       - name: Run Wokwi sensor and actuator scenario
         if: env.WOKWI_CI_ENABLED == 'true' && env.WOKWI_CLI_TOKEN != ''
         uses: wokwi/wokwi-ci-action@v1

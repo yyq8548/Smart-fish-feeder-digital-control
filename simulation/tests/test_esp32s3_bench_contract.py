@@ -163,3 +163,17 @@ def test_ci_compiles_the_esp32s3_bench_profile_with_the_pinned_esp32_core() -> N
     assert "build.extra_flags=-DFEEDER_BENCH_S3=1" in workflow
     assert "--build-path /tmp/esp32s3-bench" in workflow
     assert workflow.count("arduino-cli core install esp32:esp32@2.0.17") == 2
+
+
+def test_ci_compiles_the_esp32s3_bench_profile_with_tls_secrets() -> None:
+    workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    header_copy = "cp firmware/esp32_mqtt/feeder_secrets.example.h firmware/esp32_mqtt/feeder_secrets.h"
+    step_name = "- name: Compile ESP32-S3 bench TLS firmware"
+    assert header_copy in workflow
+    assert step_name in workflow
+    assert workflow.index(step_name) > workflow.index(header_copy)
+
+    step = workflow.split(step_name, maxsplit=1)[1].split("\n      - name:", maxsplit=1)[0]
+    assert "--fqbn esp32:esp32:esp32s3" in step
+    assert "build.extra_flags=-DFEEDER_BENCH_S3=1" in step
+    assert "--build-path /tmp/esp32s3-bench-tls" in step

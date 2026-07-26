@@ -355,8 +355,8 @@ Every pull request runs the following GitHub Actions checks:
 
 - Ruff formatting and linting
 - Strict mypy type checking
-- 91 Python backend, SMTP onboarding, SQLite concurrency, secure device lifecycle, monitoring, restore, manufacturing, and Wokwi contract tests
-- 34 dashboard tests covering live, demo, QR claims, customer onboarding, schedule management, empty, and failed API states
+- 99 Python backend, SMTP onboarding, SQLite concurrency, secure device lifecycle, monitoring, restore, manufacturing, and Wokwi contract tests
+- 39 dashboard tests covering live, demo, QR claims, customer onboarding, schedule management, empty, and failed API states
 - Browser-driven dashboard-to-Wokwi closed-loop verification
 - Python and JavaScript dependency vulnerability audits
 - Plaintext and verified-TLS ESP32 firmware compilation
@@ -364,7 +364,7 @@ Every pull request runs the following GitHub Actions checks:
 - Development and production Docker configuration validation
 - Complete Docker Compose build and end-to-end smoke test
 
-The current local suite measures 91.23% Python coverage and 84.53% dashboard line coverage.
+The current local suite measures 91.17% Python coverage and 84.53% dashboard line coverage.
 
 The ESP32-S3 readiness-policy contract compiles and runs a small native C++
 harness. Linux CI provides `g++`; on Windows install the supported tool-managed
