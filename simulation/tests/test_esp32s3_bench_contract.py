@@ -1,8 +1,12 @@
 import re
+import shutil
+import subprocess
+import textwrap
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 FIRMWARE = ROOT / "firmware" / "esp32_mqtt" / "esp32_mqtt.ino"
+READINESS_POLICY = ROOT / "firmware" / "esp32_mqtt" / "sensor_readiness_policy.h"
 
 
 def _source() -> str:
@@ -71,14 +75,46 @@ def test_bench_mode_skips_ds18b20_initialization_and_prints_pin_map() -> None:
     assert 'Serial.printf("Bench pins: ADC=%u cooling=%u enable=%u forward=%u reverse=%u\\n"' in source
 
 
-def test_bench_profile_is_sensor_ready_before_first_command() -> None:
-    source = _source()
-    assert "bool sensorSourceIsReady()" in source
-    assert "#if FEEDER_BENCH_S3\n  return true;" in source
-    assert "return sensorHealthy;" in source
-    for gate in (
-        "if (!sensorSourceIsReady() || cyclePhase != CyclePhase::IDLE)",
-        "if (requestedMode == CoolingMode::FORCED_ON && !sensorSourceIsReady())",
-        "if (!sensorSourceIsReady()) {\n      finishCommand(commandId, \"FAILED\", \"temperature_sensor_unavailable\");",
-    ):
-        assert gate in source
+def test_bench_profile_is_sensor_ready_before_first_command(tmp_path: Path) -> None:
+    compiler = shutil.which("g++")
+    assert compiler is not None, "native g++ is required for readiness-policy behavior coverage"
+
+    harness = tmp_path / "sensor_readiness_policy_harness.cpp"
+    harness.write_text(
+        textwrap.dedent(
+            """
+            #include <cassert>
+            #include "sensor_readiness_policy.h"
+
+            int main() {
+              assert(feeder::canStartFeedCommand(false) == EXPECT_UNHEALTHY_ALLOWED);
+              assert(feeder::canStartCleanCommand(false) == EXPECT_UNHEALTHY_ALLOWED);
+              assert(feeder::canStartFeedCommand(true));
+              assert(feeder::canStartCleanCommand(true));
+              return 0;
+            }
+            """
+        ),
+        encoding="utf-8",
+    )
+
+    for bench_mode, unhealthy_allowed in ((0, 0), (1, 1)):
+        executable = tmp_path / f"sensor_readiness_{bench_mode}.exe"
+        compile_result = subprocess.run(
+            [
+                compiler,
+                "-std=c++17",
+                f"-DFEEDER_BENCH_S3={bench_mode}",
+                f"-DEXPECT_UNHEALTHY_ALLOWED={unhealthy_allowed}",
+                "-I",
+                str(READINESS_POLICY.parent),
+                str(harness),
+                "-o",
+                str(executable),
+            ],
+            text=True,
+            capture_output=True,
+        )
+        assert compile_result.returncode == 0, compile_result.stderr
+        run_result = subprocess.run([str(executable)], text=True, capture_output=True)
+        assert run_result.returncode == 0, run_result.stderr
