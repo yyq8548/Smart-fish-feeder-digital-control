@@ -163,3 +163,12 @@ def test_bench_profile_is_sensor_ready_before_first_command(tmp_path: Path) -> N
             [str(executable)], text=True, capture_output=True, env=compiler_environment
         )
         assert run_result.returncode == 0, run_result.stderr
+
+
+def test_ci_compiles_the_esp32s3_bench_profile_with_the_pinned_esp32_core() -> None:
+    workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    assert "Compile ESP32-S3 bench firmware" in workflow
+    assert "--fqbn esp32:esp32:esp32s3" in workflow
+    assert 'build.extra_flags=-DFEEDER_BENCH_S3=1' in workflow
+    assert "--build-path /tmp/esp32s3-bench" in workflow
+    assert workflow.count("arduino-cli core install esp32:esp32@2.0.17") == 2
