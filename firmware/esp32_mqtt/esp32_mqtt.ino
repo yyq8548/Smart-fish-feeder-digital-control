@@ -90,6 +90,10 @@
 #define FEEDER_PROVISIONING_AP_PASSWORD ""
 #endif
 
+#ifndef FEEDER_BENCH_S3
+#define FEEDER_BENCH_S3 0
+#endif
+
 constexpr uint8_t TEMP_SENSOR_PIN = 4;
 constexpr uint8_t MANUAL_FEED_BUTTON_PIN = 18;
 constexpr uint8_t COOLING_OUTPUT_PIN = 25;
@@ -97,6 +101,29 @@ constexpr uint8_t PUMP_FORWARD_PIN = 26;
 constexpr uint8_t PUMP_REVERSE_PIN = 27;
 constexpr uint8_t PUMP_ENABLE_PIN = 33;
 constexpr uint8_t PROVISIONING_RESET_PIN = 0;
+
+constexpr uint8_t BENCH_TEMP_SENSOR_PIN = 1;
+constexpr uint8_t BENCH_MANUAL_FEED_BUTTON_PIN = 18;
+constexpr uint8_t BENCH_COOLING_OUTPUT_PIN = 5;
+constexpr uint8_t BENCH_PUMP_ENABLE_PIN = 6;
+constexpr uint8_t BENCH_PUMP_FORWARD_PIN = 7;
+constexpr uint8_t BENCH_PUMP_REVERSE_PIN = 15;
+
+#if FEEDER_BENCH_S3
+constexpr uint8_t ACTIVE_TEMP_SENSOR_PIN = BENCH_TEMP_SENSOR_PIN;
+constexpr uint8_t ACTIVE_MANUAL_FEED_BUTTON_PIN = BENCH_MANUAL_FEED_BUTTON_PIN;
+constexpr uint8_t ACTIVE_COOLING_OUTPUT_PIN = BENCH_COOLING_OUTPUT_PIN;
+constexpr uint8_t ACTIVE_PUMP_ENABLE_PIN = BENCH_PUMP_ENABLE_PIN;
+constexpr uint8_t ACTIVE_PUMP_FORWARD_PIN = BENCH_PUMP_FORWARD_PIN;
+constexpr uint8_t ACTIVE_PUMP_REVERSE_PIN = BENCH_PUMP_REVERSE_PIN;
+#else
+constexpr uint8_t ACTIVE_TEMP_SENSOR_PIN = TEMP_SENSOR_PIN;
+constexpr uint8_t ACTIVE_MANUAL_FEED_BUTTON_PIN = MANUAL_FEED_BUTTON_PIN;
+constexpr uint8_t ACTIVE_COOLING_OUTPUT_PIN = COOLING_OUTPUT_PIN;
+constexpr uint8_t ACTIVE_PUMP_ENABLE_PIN = PUMP_ENABLE_PIN;
+constexpr uint8_t ACTIVE_PUMP_FORWARD_PIN = PUMP_FORWARD_PIN;
+constexpr uint8_t ACTIVE_PUMP_REVERSE_PIN = PUMP_REVERSE_PIN;
+#endif
 
 constexpr float TEMP_LOW_THRESHOLD_C = 3.0F;
 constexpr float TEMP_HIGH_THRESHOLD_C = 5.0F;
@@ -195,7 +222,7 @@ WiFiClientSecure networkClient;
 WiFiClient networkClient;
 #endif
 PubSubClient mqttClient(networkClient);
-OneWire oneWire(TEMP_SENSOR_PIN);
+OneWire oneWire(ACTIVE_TEMP_SENSOR_PIN);
 DallasTemperature temperatureSensor(&oneWire);
 Preferences preferences;
 Preferences networkPreferences;
@@ -296,9 +323,9 @@ uint64_t nextSequenceNumber() {
 }
 
 void setPumpOutputs(bool enabled, bool forward, bool reverse) {
-  digitalWrite(PUMP_ENABLE_PIN, enabled ? HIGH : LOW);
-  digitalWrite(PUMP_FORWARD_PIN, forward ? HIGH : LOW);
-  digitalWrite(PUMP_REVERSE_PIN, reverse ? HIGH : LOW);
+  digitalWrite(ACTIVE_PUMP_ENABLE_PIN, enabled ? HIGH : LOW);
+  digitalWrite(ACTIVE_PUMP_FORWARD_PIN, forward ? HIGH : LOW);
+  digitalWrite(ACTIVE_PUMP_REVERSE_PIN, reverse ? HIGH : LOW);
 }
 
 void stopPump() {
@@ -955,13 +982,13 @@ void updateCooling() {
     }
   }
 
-  digitalWrite(COOLING_OUTPUT_PIN, coolingOn ? HIGH : LOW);
+  digitalWrite(ACTIVE_COOLING_OUTPUT_PIN, coolingOn ? HIGH : LOW);
 }
 
 void abortForSensorError() {
   stopPump();
   coolingOn = false;
-  digitalWrite(COOLING_OUTPUT_PIN, LOW);
+  digitalWrite(ACTIVE_COOLING_OUTPUT_PIN, LOW);
   cyclePhase = CyclePhase::ERROR;
   phaseStartedAtMs = millis();
   failActiveCommand("temperature_sensor_error");
@@ -1092,7 +1119,7 @@ void updateFeedingCycle(uint32_t nowMs) {
 }
 
 void updateManualFeedButton(uint32_t nowMs) {
-  const int reading = digitalRead(MANUAL_FEED_BUTTON_PIN);
+  const int reading = digitalRead(ACTIVE_MANUAL_FEED_BUTTON_PIN);
   if (reading != lastButtonReading) {
     lastButtonReading = reading;
     buttonChangedAtMs = nowMs;
@@ -1606,13 +1633,13 @@ void setup() {
   }
   loadNetworkCredentials();
 
-  pinMode(MANUAL_FEED_BUTTON_PIN, INPUT_PULLUP);
-  pinMode(COOLING_OUTPUT_PIN, OUTPUT);
-  pinMode(PUMP_FORWARD_PIN, OUTPUT);
-  pinMode(PUMP_REVERSE_PIN, OUTPUT);
-  pinMode(PUMP_ENABLE_PIN, OUTPUT);
+  pinMode(ACTIVE_MANUAL_FEED_BUTTON_PIN, INPUT_PULLUP);
+  pinMode(ACTIVE_COOLING_OUTPUT_PIN, OUTPUT);
+  pinMode(ACTIVE_PUMP_FORWARD_PIN, OUTPUT);
+  pinMode(ACTIVE_PUMP_REVERSE_PIN, OUTPUT);
+  pinMode(ACTIVE_PUMP_ENABLE_PIN, OUTPUT);
   stopPump();
-  digitalWrite(COOLING_OUTPUT_PIN, LOW);
+  digitalWrite(ACTIVE_COOLING_OUTPUT_PIN, LOW);
 
   temperatureSensor.begin();
   temperatureSensor.setResolution(10);
