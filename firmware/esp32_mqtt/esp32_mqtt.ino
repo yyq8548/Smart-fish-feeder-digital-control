@@ -246,6 +246,14 @@ bool sensorHealthy = false;
 bool sensorDisconnected = false;
 float lastValidTemperatureC = 4.0F;
 
+bool sensorSourceIsReady() {
+#if FEEDER_BENCH_S3
+  return true;
+#else
+  return sensorHealthy;
+#endif
+}
+
 TelemetrySnapshot telemetryQueue[TELEMETRY_QUEUE_CAPACITY];
 size_t telemetryHead = 0;
 size_t telemetryTail = 0;
@@ -337,7 +345,7 @@ void stopPump() {
 }
 
 const char *pumpStateForTelemetry() {
-  if (!sensorHealthy || cyclePhase == CyclePhase::ERROR) {
+  if (!sensorSourceIsReady() || cyclePhase == CyclePhase::ERROR) {
     return "ERROR";
   }
 
@@ -354,7 +362,7 @@ const char *pumpStateForTelemetry() {
 }
 
 const char *sensorStatusForTelemetry() {
-  if (sensorHealthy) {
+  if (sensorSourceIsReady()) {
     return "OK";
   }
   return sensorDisconnected ? "DISCONNECTED" : "ERROR";
@@ -510,7 +518,7 @@ bool enqueueTelemetry(const char *eventType, bool important, uint32_t scheduleId
 
   TelemetrySnapshot &snapshot = telemetryQueue[telemetryTail];
   snapshot.sequenceNumber = nextSequenceNumber();
-  snapshot.temperatureAvailable = sensorHealthy;
+  snapshot.temperatureAvailable = sensorSourceIsReady();
   snapshot.temperatureMilliC = static_cast<int32_t>(lroundf(lastValidTemperatureC * 1000.0F));
   snapshot.coolingOn = coolingOn;
   snapshot.hasScheduleId = scheduleId > 0;
@@ -965,7 +973,7 @@ void maintainMqtt(uint32_t nowMs) {
 }
 
 void updateCooling() {
-  if (!sensorHealthy) {
+  if (!sensorSourceIsReady()) {
     coolingOn = false;
   } else {
     switch (coolingMode) {
@@ -1063,7 +1071,7 @@ bool startFeedingCycle(
     uint32_t nowMs,
     uint32_t feedDurationMs = FEED_DURATION_MS,
     uint32_t scheduleId = 0) {
-  if (!sensorHealthy || cyclePhase != CyclePhase::IDLE) {
+  if (!sensorSourceIsReady() || cyclePhase != CyclePhase::IDLE) {
     return false;
   }
 
@@ -1082,7 +1090,7 @@ bool startFeedingCycle(
 }
 
 bool startCleaningCycle(uint32_t nowMs, uint32_t cleanDurationMs) {
-  if (!sensorHealthy || cyclePhase != CyclePhase::IDLE) {
+  if (!sensorSourceIsReady() || cyclePhase != CyclePhase::IDLE) {
     return false;
   }
 
@@ -1347,7 +1355,7 @@ bool applyCoolingCommand(const char *payloadJson, const char *&result) {
     }
   }
 
-  if (requestedMode == CoolingMode::FORCED_ON && !sensorHealthy) {
+  if (requestedMode == CoolingMode::FORCED_ON && !sensorSourceIsReady()) {
     result = "temperature_sensor_unavailable";
     return false;
   }
@@ -1528,7 +1536,7 @@ void handleVerifiedCommand(
       finishCommand(commandId, "FAILED", "invalid_feed_payload");
       return;
     }
-    if (!sensorHealthy) {
+    if (!sensorSourceIsReady()) {
       finishCommand(commandId, "FAILED", "temperature_sensor_unavailable");
       return;
     }
@@ -1551,7 +1559,7 @@ void handleVerifiedCommand(
       finishCommand(commandId, "FAILED", "invalid_clean_payload");
       return;
     }
-    if (!sensorHealthy) {
+    if (!sensorSourceIsReady()) {
       finishCommand(commandId, "FAILED", "temperature_sensor_unavailable");
       return;
     }

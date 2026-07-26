@@ -69,3 +69,16 @@ def test_bench_mode_skips_ds18b20_initialization_and_prints_pin_map() -> None:
     assert "#if !FEEDER_BENCH_S3\n  temperatureSensor.begin();" in source
     assert 'Serial.println("ESP32-S3 bench mode enabled");' in source
     assert 'Serial.printf("Bench pins: ADC=%u cooling=%u enable=%u forward=%u reverse=%u\\n"' in source
+
+
+def test_bench_profile_is_sensor_ready_before_first_command() -> None:
+    source = _source()
+    assert "bool sensorSourceIsReady()" in source
+    assert "#if FEEDER_BENCH_S3\n  return true;" in source
+    assert "return sensorHealthy;" in source
+    for gate in (
+        "if (!sensorSourceIsReady() || cyclePhase != CyclePhase::IDLE)",
+        "if (requestedMode == CoolingMode::FORCED_ON && !sensorSourceIsReady())",
+        "if (!sensorSourceIsReady()) {\n      finishCommand(commandId, \"FAILED\", \"temperature_sensor_unavailable\");",
+    ):
+        assert gate in source
