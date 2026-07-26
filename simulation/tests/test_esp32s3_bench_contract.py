@@ -1,4 +1,5 @@
 import re
+import os
 import shutil
 import subprocess
 import textwrap
@@ -7,6 +8,25 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 FIRMWARE = ROOT / "firmware" / "esp32_mqtt" / "esp32_mqtt.ino"
 READINESS_POLICY = ROOT / "firmware" / "esp32_mqtt" / "sensor_readiness_policy.h"
+
+
+def _native_cpp_compiler() -> str | None:
+    for compiler_name in ("g++", "c++"):
+        compiler = shutil.which(compiler_name)
+        if compiler is not None:
+            return compiler
+
+    local_app_data = os.environ.get("LOCALAPPDATA")
+    if local_app_data is None:
+        return None
+
+    winget_packages = Path(local_app_data) / "Microsoft" / "WinGet" / "Packages"
+    for compiler in sorted(
+        winget_packages.glob("BrechtSanders.WinLibs.POSIX.UCRT_*/mingw64/bin/g++.exe")
+    ):
+        if compiler.is_file():
+            return str(compiler)
+    return None
 
 
 def _source() -> str:
@@ -75,9 +95,32 @@ def test_bench_mode_skips_ds18b20_initialization_and_prints_pin_map() -> None:
     assert 'Serial.printf("Bench pins: ADC=%u cooling=%u enable=%u forward=%u reverse=%u\\n"' in source
 
 
+def test_native_cpp_compiler_resolves_winget_winlibs_without_path(
+    monkeypatch, tmp_path: Path
+) -> None:
+    managed_compiler = (
+        tmp_path
+        / "Microsoft"
+        / "WinGet"
+        / "Packages"
+        / "BrechtSanders.WinLibs.POSIX.UCRT_test"
+        / "mingw64"
+        / "bin"
+        / "g++.exe"
+    )
+    managed_compiler.parent.mkdir(parents=True)
+    managed_compiler.touch()
+    monkeypatch.setattr(shutil, "which", lambda _: None)
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+
+    assert _native_cpp_compiler() == str(managed_compiler)
+
+
 def test_bench_profile_is_sensor_ready_before_first_command(tmp_path: Path) -> None:
-    compiler = shutil.which("g++")
+    compiler = _native_cpp_compiler()
     assert compiler is not None, "native g++ is required for readiness-policy behavior coverage"
+    compiler_environment = os.environ.copy()
+    compiler_environment["PATH"] = f"{Path(compiler).parent}{os.pathsep}{compiler_environment['PATH']}"
 
     harness = tmp_path / "sensor_readiness_policy_harness.cpp"
     harness.write_text(
@@ -116,5 +159,7 @@ def test_bench_profile_is_sensor_ready_before_first_command(tmp_path: Path) -> N
             capture_output=True,
         )
         assert compile_result.returncode == 0, compile_result.stderr
-        run_result = subprocess.run([str(executable)], text=True, capture_output=True)
+        run_result = subprocess.run(
+            [str(executable)], text=True, capture_output=True, env=compiler_environment
+        )
         assert run_result.returncode == 0, run_result.stderr

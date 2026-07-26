@@ -363,6 +363,12 @@ Every pull request runs the following GitHub Actions checks:
 
 The current local suite measures 91.23% Python coverage and 84.53% dashboard line coverage.
 
+The ESP32-S3 readiness-policy contract compiles and runs a small native C++
+harness. Linux CI provides `g++`; on Windows install the supported tool-managed
+fallback once with `winget install --id BrechtSanders.WinLibs.POSIX.UCRT --exact`.
+The test resolves this Winget installation automatically, so no manual PATH edit
+is required.
+
 ## Main APIs
 
 | Area | Endpoints |
