@@ -46,10 +46,16 @@ python scripts/manufacture_device.py `
   --device-uid bench-feeder-s3-001 `
   --name "ESP32-S3 bench feeder 001" `
   --mqtt-host mqtt.smartfishfeeder.org `
-  --mqtt-root-ca-file simulation/esp32-mqtt/amazon-root-ca-1.pem `
+  --mqtt-root-ca-file firmware/certificates/isrg-root-x1.pem `
   --output-dir build/manufacturing/bench-feeder-s3-001
 Remove-Item Env:FISH_FEEDER_ADMIN_PASSWORD
 ```
+
+`firmware/certificates/isrg-root-x1.pem` is the production trust anchor for
+the current Let's Encrypt MQTT certificate chain. Do not substitute
+`simulation/esp32-mqtt/amazon-root-ca-1.pem`; that file is only for the
+repository's default Wokwi test broker. Before manufacturing a later unit,
+verify that the live MQTT certificate still chains to the embedded root.
 
 Before compiling, copy the generated, ignored device header into the firmware
 directory:
@@ -110,3 +116,7 @@ returns the signed terminal result recorded by the dashboard.
 6. Confirm command history reaches `COMPLETED`.
 7. Submit `CLEAN_PUMP`; observe only enable+reverse.
 8. Disconnect/reconnect Wi-Fi and reboot; verify recovery without replay.
+
+See the
+[August 2026 physical ESP32-S3 test record](physical_esp32s3_test_record_2026-08-01.md)
+for a completed production run using this circuit.

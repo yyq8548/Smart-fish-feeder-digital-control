@@ -188,14 +188,22 @@ Copy `firmware/esp32_mqtt/feeder_secrets.example.h` to
 - `FEEDER_MQTT_USERNAME` to the exact `DEVICE_UID`
 - `FEEDER_MQTT_PASSWORD` to `MQTT_DEVICE_PASSWORD`
 - `FEEDER_MQTT_SHARED_SECRET` to `MQTT_SHARED_SECRET`
-- `FEEDER_MQTT_ROOT_CA` to the PEM root CA that validates the Let's Encrypt
-  certificate chain used by the MQTT hostname
+- `FEEDER_MQTT_ROOT_CA` to the contents of
+  `firmware/certificates/isrg-root-x1.pem` while the production MQTT hostname
+  uses its current Let's Encrypt chain
 
 The firmware uses `WiFiClientSecure`, waits for NTP before certificate
 validation, and fails closed when verified TLS has no CA. Never use
 `FEEDER_MQTT_TLS_INSECURE=1` on an internet-facing broker. Broker credentials
 protect the connection; the separate HMAC secret protects message integrity
 after Traefik terminates TLS.
+
+The Amazon root at `simulation/esp32-mqtt/amazon-root-ca-1.pem` belongs to the
+default Wokwi test broker, not `mqtt.smartfishfeeder.org`. Before manufacturing
+or reflashing a production device, inspect the certificate served on port
+8883 and confirm that its chain still terminates at the embedded root. If the
+production chain changes, update the trusted root and reflash the device; do
+not bypass hostname or certificate verification.
 
 ## Persistence and backups
 

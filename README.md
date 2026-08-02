@@ -239,12 +239,18 @@ python scripts/manufacture_device.py `
   --device-uid feeder-101 `
   --name "Reef feeder 101" `
   --mqtt-host mqtt.smartfishfeeder.org `
-  --mqtt-root-ca-file simulation/esp32-mqtt/amazon-root-ca-1.pem `
+  --mqtt-root-ca-file firmware/certificates/isrg-root-x1.pem `
   --output-dir build/manufacturing/feeder-101
 Remove-Item Env:FISH_FEEDER_ADMIN_PASSWORD
 ```
 
 In a non-interactive shell, set `FISH_FEEDER_ADMIN_PASSWORD` to the plaintext value only for the lifetime of the process. The command does not accept the password as an argument. It creates a printable claim label and QR, a protected device-secret file, a firmware header, and server-registration snippets. The QR contains only the expiring one-time claim URL. It does not contain the API key, MQTT password, or HMAC secret. Keep the rest of the bundle private and delete temporary plaintext copies after commissioning.
+
+The production MQTT endpoint currently chains to Let's Encrypt's
+**ISRG Root X1**, stored at
+`firmware/certificates/isrg-root-x1.pem`. The Amazon root under
+`simulation/esp32-mqtt/` belongs only to the default Wokwi test broker and must
+not be copied into production firmware.
 
 1. Copy `firmware/esp32_mqtt/feeder_secrets.example.h` to `firmware/esp32_mqtt/feeder_secrets.h`.
 2. For self-service setup, leave the Wi-Fi values empty and configure the generated per-device SoftAP password. The customer enters home Wi-Fi through the feeder's local setup page.
@@ -260,6 +266,8 @@ Never commit `feeder_secrets.h`. Follow the [physical commissioning checklist](d
 
 To validate the complete cloud command loop without a pump or external power
 supply, use the [ESP32-S3 no-load bench test](docs/esp32s3_bench_test.md).
+The [August 2026 physical test record](docs/physical_esp32s3_test_record_2026-08-01.md)
+documents a successful production Dashboard-to-ESP32-to-Dashboard run.
 
 ### ESP32 pin map
 

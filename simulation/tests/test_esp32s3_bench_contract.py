@@ -1,6 +1,8 @@
+import hashlib
 import os
 import re
 import shutil
+import ssl
 import subprocess
 import textwrap
 from pathlib import Path
@@ -177,3 +179,18 @@ def test_ci_compiles_the_esp32s3_bench_profile_with_tls_secrets() -> None:
     assert "--fqbn esp32:esp32:esp32s3" in step
     assert "build.extra_flags=-DFEEDER_BENCH_S3=1" in step
     assert "--build-path /tmp/esp32s3-bench-tls" in step
+
+
+def test_production_docs_use_the_isrg_root_x1_trust_anchor() -> None:
+    certificate_path = ROOT / "firmware" / "certificates" / "isrg-root-x1.pem"
+    certificate_pem = certificate_path.read_text(encoding="ascii")
+    certificate_der = ssl.PEM_cert_to_DER_cert(certificate_pem)
+    fingerprint = hashlib.sha256(certificate_der).hexdigest()
+    assert fingerprint == "96bcec06264976f37460779acf28c5a7cfe8a3c0aae11a8ffcee05c0bddf08c6"
+
+    production_argument = "--mqtt-root-ca-file firmware/certificates/isrg-root-x1.pem"
+    test_broker_argument = "--mqtt-root-ca-file simulation/esp32-mqtt/amazon-root-ca-1.pem"
+    for relative_path in ("README.md", "docs/esp32s3_bench_test.md"):
+        documentation = (ROOT / relative_path).read_text(encoding="utf-8")
+        assert production_argument in documentation
+        assert test_broker_argument not in documentation
