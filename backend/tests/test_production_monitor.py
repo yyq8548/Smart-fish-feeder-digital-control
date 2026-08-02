@@ -38,13 +38,23 @@ def test_monitor_classifies_actionable_backend_failures() -> None:
     }
 
 
-def test_monitor_notifications_are_transition_based_and_repeat_failures() -> None:
+def test_monitor_notifications_default_to_state_transitions_only() -> None:
     now = datetime.now(UTC)
-    assert should_notify({}, "healthy", now, 60) is False
+    assert should_notify({}, "healthy", now, 0) is False
     failed = [CheckResult("api", False, "HTTP 503")]
     fingerprint = failure_fingerprint(failed)
-    assert should_notify({}, fingerprint, now, 60) is True
+    assert should_notify({}, fingerprint, now, 0) is True
+    recent = {"fingerprint": fingerprint, "last_notification_at": now.isoformat()}
+    assert should_notify(recent, fingerprint, now + timedelta(days=30), 0) is False
+    assert should_notify(recent, "healthy", now + timedelta(minutes=5), 0) is True
+
+    changed = failure_fingerprint([CheckResult("mqtt_tls", False, "certificate expired")])
+    assert should_notify(recent, changed, now + timedelta(minutes=5), 0) is True
+
+
+def test_monitor_can_opt_in_to_repeated_failure_reminders() -> None:
+    now = datetime.now(UTC)
+    fingerprint = failure_fingerprint([CheckResult("api", False, "HTTP 503")])
     recent = {"fingerprint": fingerprint, "last_notification_at": now.isoformat()}
     assert should_notify(recent, fingerprint, now + timedelta(minutes=5), 60) is False
     assert should_notify(recent, fingerprint, now + timedelta(minutes=61), 60) is True
-    assert should_notify(recent, "healthy", now + timedelta(minutes=5), 60) is True

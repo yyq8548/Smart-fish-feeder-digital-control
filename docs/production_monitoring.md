@@ -4,8 +4,15 @@ The VPS monitor runs every five minutes as a systemd timer. It checks the public
 verification, Resend SMTP authentication, all five long-running Compose services, recent backend 5xx/database-lock/
 email-delivery errors, and unresolved offline alerts for active customer-owned devices.
 
-Alerts are transition-based: a new failure fingerprint sends immediately, an unchanged failure repeats after one
-hour, and recovery sends once. State is stored at `/var/lib/smart-fish-feeder-monitor/state.json` with mode `0600`.
+Alerts are transition-based: a new failure fingerprint sends immediately, an
+unchanged failure sends no reminders, and recovery sends once. A materially
+different set of failed checks creates a new fingerprint and sends one new
+message. State is stored at
+`/var/lib/smart-fish-feeder-monitor/state.json` with mode `0600`.
+
+Repeated reminders are disabled by default. An operator who explicitly wants
+them can add `--repeat-minutes 60` (or another positive interval) to the
+monitor service command.
 
 Configure the recipient in `.env.production`:
 
