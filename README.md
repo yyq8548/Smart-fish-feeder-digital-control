@@ -239,12 +239,18 @@ python scripts/manufacture_device.py `
   --device-uid feeder-101 `
   --name "Reef feeder 101" `
   --mqtt-host mqtt.smartfishfeeder.org `
-  --mqtt-root-ca-file simulation/esp32-mqtt/amazon-root-ca-1.pem `
+  --mqtt-root-ca-file firmware/certificates/isrg-root-x1.pem `
   --output-dir build/manufacturing/feeder-101
 Remove-Item Env:FISH_FEEDER_ADMIN_PASSWORD
 ```
 
 In a non-interactive shell, set `FISH_FEEDER_ADMIN_PASSWORD` to the plaintext value only for the lifetime of the process. The command does not accept the password as an argument. It creates a printable claim label and QR, a protected device-secret file, a firmware header, and server-registration snippets. The QR contains only the expiring one-time claim URL. It does not contain the API key, MQTT password, or HMAC secret. Keep the rest of the bundle private and delete temporary plaintext copies after commissioning.
+
+The production MQTT endpoint currently chains to Let's Encrypt's
+**ISRG Root X1**, stored at
+`firmware/certificates/isrg-root-x1.pem`. The Amazon root under
+`simulation/esp32-mqtt/` belongs only to the default Wokwi test broker and must
+not be copied into production firmware.
 
 1. Copy `firmware/esp32_mqtt/feeder_secrets.example.h` to `firmware/esp32_mqtt/feeder_secrets.h`.
 2. For self-service setup, leave the Wi-Fi values empty and configure the generated per-device SoftAP password. The customer enters home Wi-Fi through the feeder's local setup page.
@@ -257,6 +263,11 @@ In a non-interactive shell, set `FISH_FEEDER_ADMIN_PASSWORD` to the plaintext va
 9. Test every command with the mechanism unloaded and supervised.
 
 Never commit `feeder_secrets.h`. Follow the [physical commissioning checklist](docs/physical_commissioning.md) and [wiring guide](docs/wiring.md#networked-esp32-control-wiring) before connecting powered hardware.
+
+To validate the complete cloud command loop without a pump or external power
+supply, use the [ESP32-S3 no-load bench test](docs/esp32s3_bench_test.md).
+The [August 2026 physical test record](docs/physical_esp32s3_test_record_2026-08-01.md)
+documents a successful production Dashboard-to-ESP32-to-Dashboard run.
 
 ### ESP32 pin map
 
@@ -352,8 +363,8 @@ Every pull request runs the following GitHub Actions checks:
 
 - Ruff formatting and linting
 - Strict mypy type checking
-- 91 Python backend, SMTP onboarding, SQLite concurrency, secure device lifecycle, monitoring, restore, manufacturing, and Wokwi contract tests
-- 34 dashboard tests covering live, demo, QR claims, customer onboarding, schedule management, empty, and failed API states
+- 99 Python backend, SMTP onboarding, SQLite concurrency, secure device lifecycle, monitoring, restore, manufacturing, and Wokwi contract tests
+- 39 dashboard tests covering live, demo, QR claims, customer onboarding, schedule management, empty, and failed API states
 - Browser-driven dashboard-to-Wokwi closed-loop verification
 - Python and JavaScript dependency vulnerability audits
 - Plaintext and verified-TLS ESP32 firmware compilation
@@ -361,7 +372,13 @@ Every pull request runs the following GitHub Actions checks:
 - Development and production Docker configuration validation
 - Complete Docker Compose build and end-to-end smoke test
 
-The current local suite measures 91.23% Python coverage and 84.53% dashboard line coverage.
+The current local suite measures 91.17% Python coverage and 84.53% dashboard line coverage.
+
+The ESP32-S3 readiness-policy contract compiles and runs a small native C++
+harness. Linux CI provides `g++`; on Windows install the supported tool-managed
+fallback once with `winget install --id BrechtSanders.WinLibs.POSIX.UCRT --exact`.
+The test resolves this Winget installation automatically, so no manual PATH edit
+is required.
 
 ## Main APIs
 
@@ -384,6 +401,7 @@ firmware/esp32_mqtt/           Physical ESP32 MQTT/TLS firmware
 firmware/sketch.ino            Preserved original Arduino Mega prototype
 mock_device/                   Local device simulator and MQTT bridge
 simulation/esp32-mqtt/         Wokwi ESP32 virtual hardware
+simulation/esp32s3-bench/      Public ESP32-S3 no-load circuit preview
 scripts/manufacture_device.py  One-command device bundle and claim-QR generator
 scripts/production_monitor.py  Host-level health, log, offline-device, and email alert monitor
 scripts/production_restore_drill.sh  Isolated SQLite restore and evidence report
@@ -401,6 +419,8 @@ docker-compose.production.yml  HTTPS and MQTT/TLS production stack
 
 ## Additional demonstrations
 
+- [ESP32-S3 bench Wokwi simulation](https://wokwi.com/projects/470590144176819201)
+- [ESP32-S3 bench simulation instructions](simulation/esp32s3-bench/README.md)
 - [ESP32 MQTT Wokwi simulation](https://wokwi.com/projects/470496652964814849)
 - [ESP32 MQTT simulation instructions](simulation/esp32-mqtt/README.md)
 - [Legacy Arduino Mega Wokwi simulation](https://wokwi.com/projects/468425567572330497)

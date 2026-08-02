@@ -14,6 +14,8 @@
 #include <sys/time.h>
 #include <time.h>
 
+#include "sensor_readiness_policy.h"
+
 #if __has_include("feeder_secrets.h")
 #include "feeder_secrets.h"
 #endif
@@ -90,6 +92,10 @@
 #define FEEDER_PROVISIONING_AP_PASSWORD ""
 #endif
 
+#ifndef FEEDER_BENCH_S3
+#define FEEDER_BENCH_S3 0
+#endif
+
 constexpr uint8_t TEMP_SENSOR_PIN = 4;
 constexpr uint8_t MANUAL_FEED_BUTTON_PIN = 18;
 constexpr uint8_t COOLING_OUTPUT_PIN = 25;
@@ -98,10 +104,37 @@ constexpr uint8_t PUMP_REVERSE_PIN = 27;
 constexpr uint8_t PUMP_ENABLE_PIN = 33;
 constexpr uint8_t PROVISIONING_RESET_PIN = 0;
 
+constexpr uint8_t BENCH_TEMP_SENSOR_PIN = 1;
+constexpr uint8_t BENCH_MANUAL_FEED_BUTTON_PIN = 18;
+constexpr uint8_t BENCH_COOLING_OUTPUT_PIN = 5;
+constexpr uint8_t BENCH_PUMP_ENABLE_PIN = 6;
+constexpr uint8_t BENCH_PUMP_FORWARD_PIN = 7;
+constexpr uint8_t BENCH_PUMP_REVERSE_PIN = 15;
+
+#if FEEDER_BENCH_S3
+constexpr uint8_t ACTIVE_TEMP_SENSOR_PIN = BENCH_TEMP_SENSOR_PIN;
+constexpr uint8_t ACTIVE_MANUAL_FEED_BUTTON_PIN = BENCH_MANUAL_FEED_BUTTON_PIN;
+constexpr uint8_t ACTIVE_COOLING_OUTPUT_PIN = BENCH_COOLING_OUTPUT_PIN;
+constexpr uint8_t ACTIVE_PUMP_ENABLE_PIN = BENCH_PUMP_ENABLE_PIN;
+constexpr uint8_t ACTIVE_PUMP_FORWARD_PIN = BENCH_PUMP_FORWARD_PIN;
+constexpr uint8_t ACTIVE_PUMP_REVERSE_PIN = BENCH_PUMP_REVERSE_PIN;
+#else
+constexpr uint8_t ACTIVE_TEMP_SENSOR_PIN = TEMP_SENSOR_PIN;
+constexpr uint8_t ACTIVE_MANUAL_FEED_BUTTON_PIN = MANUAL_FEED_BUTTON_PIN;
+constexpr uint8_t ACTIVE_COOLING_OUTPUT_PIN = COOLING_OUTPUT_PIN;
+constexpr uint8_t ACTIVE_PUMP_ENABLE_PIN = PUMP_ENABLE_PIN;
+constexpr uint8_t ACTIVE_PUMP_FORWARD_PIN = PUMP_FORWARD_PIN;
+constexpr uint8_t ACTIVE_PUMP_REVERSE_PIN = PUMP_REVERSE_PIN;
+#endif
+
 constexpr float TEMP_LOW_THRESHOLD_C = 3.0F;
 constexpr float TEMP_HIGH_THRESHOLD_C = 5.0F;
 constexpr float API_MIN_TEMPERATURE_C = -20.0F;
 constexpr float API_MAX_TEMPERATURE_C = 80.0F;
+constexpr uint16_t BENCH_ADC_MAX = 4095;
+constexpr float BENCH_TEMPERATURE_MIN_C = 2.0F;
+constexpr float BENCH_TEMPERATURE_MAX_C = 8.0F;
+constexpr uint8_t BENCH_ADC_SAMPLE_COUNT = 8;
 
 constexpr uint32_t FEED_DURATION_MS = 10000;
 constexpr uint32_t POST_FEED_WAIT_MS = 2000;
@@ -195,7 +228,7 @@ WiFiClientSecure networkClient;
 WiFiClient networkClient;
 #endif
 PubSubClient mqttClient(networkClient);
-OneWire oneWire(TEMP_SENSOR_PIN);
+OneWire oneWire(ACTIVE_TEMP_SENSOR_PIN);
 DallasTemperature temperatureSensor(&oneWire);
 Preferences preferences;
 Preferences networkPreferences;
@@ -296,9 +329,9 @@ uint64_t nextSequenceNumber() {
 }
 
 void setPumpOutputs(bool enabled, bool forward, bool reverse) {
-  digitalWrite(PUMP_ENABLE_PIN, enabled ? HIGH : LOW);
-  digitalWrite(PUMP_FORWARD_PIN, forward ? HIGH : LOW);
-  digitalWrite(PUMP_REVERSE_PIN, reverse ? HIGH : LOW);
+  digitalWrite(ACTIVE_PUMP_ENABLE_PIN, enabled ? HIGH : LOW);
+  digitalWrite(ACTIVE_PUMP_FORWARD_PIN, forward ? HIGH : LOW);
+  digitalWrite(ACTIVE_PUMP_REVERSE_PIN, reverse ? HIGH : LOW);
 }
 
 void stopPump() {
@@ -306,7 +339,7 @@ void stopPump() {
 }
 
 const char *pumpStateForTelemetry() {
-  if (!sensorHealthy || cyclePhase == CyclePhase::ERROR) {
+  if (!feeder::sensorSourceIsReady(sensorHealthy) || cyclePhase == CyclePhase::ERROR) {
     return "ERROR";
   }
 
@@ -323,7 +356,7 @@ const char *pumpStateForTelemetry() {
 }
 
 const char *sensorStatusForTelemetry() {
-  if (sensorHealthy) {
+  if (feeder::sensorSourceIsReady(sensorHealthy)) {
     return "OK";
   }
   return sensorDisconnected ? "DISCONNECTED" : "ERROR";
@@ -479,7 +512,7 @@ bool enqueueTelemetry(const char *eventType, bool important, uint32_t scheduleId
 
   TelemetrySnapshot &snapshot = telemetryQueue[telemetryTail];
   snapshot.sequenceNumber = nextSequenceNumber();
-  snapshot.temperatureAvailable = sensorHealthy;
+  snapshot.temperatureAvailable = feeder::sensorSourceIsReady(sensorHealthy);
   snapshot.temperatureMilliC = static_cast<int32_t>(lroundf(lastValidTemperatureC * 1000.0F));
   snapshot.coolingOn = coolingOn;
   snapshot.hasScheduleId = scheduleId > 0;
@@ -934,7 +967,7 @@ void maintainMqtt(uint32_t nowMs) {
 }
 
 void updateCooling() {
-  if (!sensorHealthy) {
+  if (!feeder::sensorSourceIsReady(sensorHealthy)) {
     coolingOn = false;
   } else {
     switch (coolingMode) {
@@ -955,16 +988,31 @@ void updateCooling() {
     }
   }
 
-  digitalWrite(COOLING_OUTPUT_PIN, coolingOn ? HIGH : LOW);
+  digitalWrite(ACTIVE_COOLING_OUTPUT_PIN, coolingOn ? HIGH : LOW);
 }
 
 void abortForSensorError() {
   stopPump();
   coolingOn = false;
-  digitalWrite(COOLING_OUTPUT_PIN, LOW);
+  digitalWrite(ACTIVE_COOLING_OUTPUT_PIN, LOW);
   cyclePhase = CyclePhase::ERROR;
   phaseStartedAtMs = millis();
   failActiveCommand("temperature_sensor_error");
+}
+
+float readTemperatureSourceC() {
+#if FEEDER_BENCH_S3
+  uint32_t total = 0;
+  for (uint8_t sample = 0; sample < BENCH_ADC_SAMPLE_COUNT; ++sample) {
+    total += static_cast<uint32_t>(analogRead(ACTIVE_TEMP_SENSOR_PIN));
+  }
+  const float average = static_cast<float>(total) / BENCH_ADC_SAMPLE_COUNT;
+  const float normalized = constrain(average / BENCH_ADC_MAX, 0.0F, 1.0F);
+  return BENCH_TEMPERATURE_MIN_C + normalized * (BENCH_TEMPERATURE_MAX_C - BENCH_TEMPERATURE_MIN_C);
+#else
+  temperatureSensor.requestTemperatures();
+  return temperatureSensor.getTempCByIndex(0);
+#endif
 }
 
 void readTemperature(uint32_t nowMs) {
@@ -973,16 +1021,20 @@ void readTemperature(uint32_t nowMs) {
   }
 
   lastSensorReadAtMs = nowMs;
-  temperatureSensor.requestTemperatures();
-  const float readingC = temperatureSensor.getTempCByIndex(0);
-  const bool validReading = isfinite(readingC) && readingC != DEVICE_DISCONNECTED_C &&
+  const float readingC = readTemperatureSourceC();
+#if FEEDER_BENCH_S3
+  const bool disconnectedReading = false;
+#else
+  const bool disconnectedReading = readingC == DEVICE_DISCONNECTED_C;
+#endif
+  const bool validReading = isfinite(readingC) && !disconnectedReading &&
                             readingC >= API_MIN_TEMPERATURE_C && readingC <= API_MAX_TEMPERATURE_C;
 
   if (!validReading) {
     const bool errorIsNew = !sensorInitialized || sensorHealthy;
     sensorInitialized = true;
     sensorHealthy = false;
-    sensorDisconnected = readingC == DEVICE_DISCONNECTED_C;
+    sensorDisconnected = disconnectedReading;
     abortForSensorError();
     if (errorIsNew) {
       enqueueTelemetry("temperature_sensor_error", true, activeScheduleId);
@@ -1013,7 +1065,7 @@ bool startFeedingCycle(
     uint32_t nowMs,
     uint32_t feedDurationMs = FEED_DURATION_MS,
     uint32_t scheduleId = 0) {
-  if (!sensorHealthy || cyclePhase != CyclePhase::IDLE) {
+  if (!feeder::canStartFeedCommand(sensorHealthy) || cyclePhase != CyclePhase::IDLE) {
     return false;
   }
 
@@ -1032,7 +1084,7 @@ bool startFeedingCycle(
 }
 
 bool startCleaningCycle(uint32_t nowMs, uint32_t cleanDurationMs) {
-  if (!sensorHealthy || cyclePhase != CyclePhase::IDLE) {
+  if (!feeder::canStartCleanCommand(sensorHealthy) || cyclePhase != CyclePhase::IDLE) {
     return false;
   }
 
@@ -1092,7 +1144,7 @@ void updateFeedingCycle(uint32_t nowMs) {
 }
 
 void updateManualFeedButton(uint32_t nowMs) {
-  const int reading = digitalRead(MANUAL_FEED_BUTTON_PIN);
+  const int reading = digitalRead(ACTIVE_MANUAL_FEED_BUTTON_PIN);
   if (reading != lastButtonReading) {
     lastButtonReading = reading;
     buttonChangedAtMs = nowMs;
@@ -1297,7 +1349,7 @@ bool applyCoolingCommand(const char *payloadJson, const char *&result) {
     }
   }
 
-  if (requestedMode == CoolingMode::FORCED_ON && !sensorHealthy) {
+  if (requestedMode == CoolingMode::FORCED_ON && !feeder::sensorSourceIsReady(sensorHealthy)) {
     result = "temperature_sensor_unavailable";
     return false;
   }
@@ -1478,7 +1530,7 @@ void handleVerifiedCommand(
       finishCommand(commandId, "FAILED", "invalid_feed_payload");
       return;
     }
-    if (!sensorHealthy) {
+    if (!feeder::canStartFeedCommand(sensorHealthy)) {
       finishCommand(commandId, "FAILED", "temperature_sensor_unavailable");
       return;
     }
@@ -1501,7 +1553,7 @@ void handleVerifiedCommand(
       finishCommand(commandId, "FAILED", "invalid_clean_payload");
       return;
     }
-    if (!sensorHealthy) {
+    if (!feeder::canStartCleanCommand(sensorHealthy)) {
       finishCommand(commandId, "FAILED", "temperature_sensor_unavailable");
       return;
     }
@@ -1606,16 +1658,22 @@ void setup() {
   }
   loadNetworkCredentials();
 
-  pinMode(MANUAL_FEED_BUTTON_PIN, INPUT_PULLUP);
-  pinMode(COOLING_OUTPUT_PIN, OUTPUT);
-  pinMode(PUMP_FORWARD_PIN, OUTPUT);
-  pinMode(PUMP_REVERSE_PIN, OUTPUT);
-  pinMode(PUMP_ENABLE_PIN, OUTPUT);
+  pinMode(ACTIVE_MANUAL_FEED_BUTTON_PIN, INPUT_PULLUP);
+  pinMode(ACTIVE_COOLING_OUTPUT_PIN, OUTPUT);
+  pinMode(ACTIVE_PUMP_FORWARD_PIN, OUTPUT);
+  pinMode(ACTIVE_PUMP_REVERSE_PIN, OUTPUT);
+  pinMode(ACTIVE_PUMP_ENABLE_PIN, OUTPUT);
   stopPump();
-  digitalWrite(COOLING_OUTPUT_PIN, LOW);
+  digitalWrite(ACTIVE_COOLING_OUTPUT_PIN, LOW);
 
+#if FEEDER_BENCH_S3
+  pinMode(ACTIVE_TEMP_SENSOR_PIN, INPUT);
+  analogReadResolution(12);
+#endif
+#if !FEEDER_BENCH_S3
   temperatureSensor.begin();
   temperatureSensor.setResolution(10);
+#endif
 
   bootNonce = esp_random() ^ static_cast<uint32_t>(ESP.getEfuseMac());
   snprintf(
@@ -1661,6 +1719,15 @@ void setup() {
   }
 
   Serial.println("Smart Fish Feeder ESP32 MQTT firmware started");
+#if FEEDER_BENCH_S3
+  Serial.println("ESP32-S3 bench mode enabled");
+  Serial.printf("Bench pins: ADC=%u cooling=%u enable=%u forward=%u reverse=%u\n",
+                ACTIVE_TEMP_SENSOR_PIN,
+                ACTIVE_COOLING_OUTPUT_PIN,
+                ACTIVE_PUMP_ENABLE_PIN,
+                ACTIVE_PUMP_FORWARD_PIN,
+                ACTIVE_PUMP_REVERSE_PIN);
+#endif
   Serial.print("Telemetry topic: ");
   Serial.println(mqttTelemetryTopic);
   Serial.print("Command topic: ");

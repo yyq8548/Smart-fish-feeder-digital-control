@@ -118,6 +118,13 @@ verification are enabled by default. `FEEDER_MQTT_TLS_INSECURE=1` disables both
 checks and prints a warning; it exists only for a local development broker with
 a temporary self-signed certificate. Never use it on an internet broker.
 
+For the repository's production endpoint at `mqtt.smartfishfeeder.org:8883`,
+the current Let's Encrypt chain terminates at the bundled
+`certificates/isrg-root-x1.pem`. The Amazon root in
+`../simulation/esp32-mqtt/` is only for the default Wokwi test broker. Verify
+the live certificate chain again before manufacturing future devices instead
+of assuming that a public endpoint will keep the same trust anchor forever.
+
 The included HMAC secret is also for local development only and must be
 replaced with a unique high-entropy value before connecting through a public
 broker. Keep MQTT command publishing non-retained: the bridge already uses
