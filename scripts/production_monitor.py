@@ -237,8 +237,10 @@ def should_notify(state: dict[str, str], fingerprint: str, now: datetime, repeat
         return False
     if state.get("fingerprint") != fingerprint:
         return True
+    if fingerprint == "healthy" or repeat_minutes <= 0:
+        return False
     previous = state.get("last_notification_at")
-    if not previous or fingerprint == "healthy":
+    if not previous:
         return False
     try:
         previous_at = datetime.fromisoformat(previous)
@@ -271,7 +273,12 @@ def main() -> int:
         default=Path("/var/lib/smart-fish-feeder-monitor/state.json"),
     )
     parser.add_argument("--lookback-minutes", type=int, default=10)
-    parser.add_argument("--repeat-minutes", type=int, default=60)
+    parser.add_argument(
+        "--repeat-minutes",
+        type=int,
+        default=0,
+        help="repeat an unchanged failure after this many minutes; 0 disables reminders",
+    )
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     repo_root = args.repo_root.resolve()
